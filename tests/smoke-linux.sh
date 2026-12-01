@@ -143,9 +143,9 @@ grep -Fxq 'TERMINAL_SESSION_TTL_SECONDS=420' "${INSTALL_DIR}/.env"
 
 BACKUP_DIR="${INSTALL_DIR}/test-backups"
 mkdir -p "$BACKUP_DIR"
-touch -d '2026-01-01' "${BACKUP_DIR}/ai-deep-monitor-old.tar.gz"
-touch -d '2026-01-02' "${BACKUP_DIR}/ai-deep-monitor-middle.tar.gz"
-touch -d '2026-01-03' "${BACKUP_DIR}/ai-deep-monitor-new.tar.gz"
+touch -d '2026-01-01' "${BACKUP_DIR}/ai-deep-monitor_v2-old.tar.gz"
+touch -d '2026-01-02' "${BACKUP_DIR}/ai-deep-monitor_v2-middle.tar.gz"
+touch -d '2026-01-03' "${BACKUP_DIR}/ai-deep-monitor_v2-new.tar.gz"
 "${INSTALL_DIR}/backup-maintenance.sh" \
   --install-dir "$INSTALL_DIR" \
   --backup-dir "$BACKUP_DIR" \
@@ -153,16 +153,16 @@ touch -d '2026-01-03' "${BACKUP_DIR}/ai-deep-monitor-new.tar.gz"
   --keep 2 \
   --yes
 test "$(find "$BACKUP_DIR" -maxdepth 1 -type f | wc -l)" -eq 2
-test ! -e "${BACKUP_DIR}/ai-deep-monitor-old.tar.gz"
+test ! -e "${BACKUP_DIR}/ai-deep-monitor_v2-old.tar.gz"
 "${INSTALL_DIR}/backup-maintenance.sh" \
   --install-dir "$INSTALL_DIR" \
   --backup-dir "$BACKUP_DIR" \
   --action delete-selected \
-  --file "ai-deep-monitor-middle.tar.gz" \
+  --file "ai-deep-monitor_v2-middle.tar.gz" \
   --yes
 test "$(find "$BACKUP_DIR" -maxdepth 1 -type f | wc -l)" -eq 1
-test ! -e "${BACKUP_DIR}/ai-deep-monitor-middle.tar.gz"
-test -e "${BACKUP_DIR}/ai-deep-monitor-new.tar.gz"
+test ! -e "${BACKUP_DIR}/ai-deep-monitor_v2-middle.tar.gz"
+test -e "${BACKUP_DIR}/ai-deep-monitor_v2-new.tar.gz"
 
 if [[ "${SKIP_COMPOSE_TEST:-false}" != "true" ]]; then
   docker compose \

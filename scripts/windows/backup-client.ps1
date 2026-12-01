@@ -79,7 +79,7 @@ Wait-ForHealthyContainer -ContainerId $mysqlContainer
 
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
 $stagingDir = Join-Path $destination.FullName ".ai-monitor-backup-staging-$timestamp-$PID"
-$archivePath = Join-Path $destination.FullName "ai-deep-monitor-$version-$timestamp.zip"
+$archivePath = Join-Path $destination.FullName "ai-deep-monitor_v2-$version-$timestamp.zip"
 New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
 
 try {

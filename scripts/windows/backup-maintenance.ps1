@@ -14,15 +14,15 @@ $ErrorActionPreference = "Stop"
 if (-not $BackupDir) {
   $parentDir = Split-Path -Parent $InstallDir
   if (-not $parentDir) { $parentDir = "C:\" }
-  $BackupDir = Join-Path $parentDir "ai-deep-monitor-backups"
+  $BackupDir = Join-Path $parentDir "ai-deep-monitor-v2-backups"
 }
 
 $backups = @()
 if (Test-Path -LiteralPath $BackupDir -PathType Container) {
   $backups = @(Get-ChildItem -LiteralPath $BackupDir -File |
     Where-Object {
-      $_.Name -like "ai-deep-monitor-*.zip" -or
-      $_.Name -like "ai-deep-monitor-*.tar.gz"
+      $_.Name -like "ai-deep-monitor_v2-*.zip" -or
+      $_.Name -like "ai-deep-monitor_v2-*.tar.gz"
     } |
     Sort-Object LastWriteTime -Descending)
 }

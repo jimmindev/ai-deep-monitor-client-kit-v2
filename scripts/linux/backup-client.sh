@@ -65,7 +65,7 @@ if [[ -z "$DESTINATION_DIR" ]]; then
     fi
   done
   if ((${#network_shares[@]} == 1)); then
-    DESTINATION_DIR="${network_shares[0]}/maintenance"
+    DESTINATION_DIR="${network_shares[0]}/maintenance-v2"
     mkdir -p -- "$DESTINATION_DIR" || die "Impossible d'ecrire dans le partage reseau de maintenance."
   elif ((${#network_shares[@]} > 1)); then
     die "Plusieurs partages reseau sont montes. Choisissez MAINTENANCE_BACKUP_PATH dans .env avant la mise a jour."
@@ -96,7 +96,7 @@ wait_for_container "$mysql_container" 180 || die "MySQL n'est pas pret."
 timestamp="$(date -u +%Y%m%d-%H%M%S)"
 version="$(read_env_value "$ENV_FILE" APP_VERSION)"
 version="${version:-unknown}"
-archive_name="ai-deep-monitor-${version}-${timestamp}.tar.gz"
+archive_name="ai-deep-monitor_v2-${version}-${timestamp}.tar.gz"
 partial_archive=""
 if [[ "$destination_kind" == "network" ]]; then
   staging_dir="$(mktemp -d "${DESTINATION_DIR}/.ai-monitor-backup-staging-XXXXXX")"

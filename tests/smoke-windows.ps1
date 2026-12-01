@@ -249,9 +249,9 @@ try {
 
   $backupDir = Join-Path $testDir "test-backups"
   New-Item -ItemType Directory -Path $backupDir | Out-Null
-  $oldBackup = New-Item -ItemType File -Path (Join-Path $backupDir "ai-deep-monitor-old.zip")
-  $middleBackup = New-Item -ItemType File -Path (Join-Path $backupDir "ai-deep-monitor-middle.zip")
-  $newBackup = New-Item -ItemType File -Path (Join-Path $backupDir "ai-deep-monitor-new.zip")
+  $oldBackup = New-Item -ItemType File -Path (Join-Path $backupDir "ai-deep-monitor_v2-old.zip")
+  $middleBackup = New-Item -ItemType File -Path (Join-Path $backupDir "ai-deep-monitor_v2-middle.zip")
+  $newBackup = New-Item -ItemType File -Path (Join-Path $backupDir "ai-deep-monitor_v2-new.zip")
   $oldBackup.LastWriteTime = [datetime]"2026-01-01"
   $middleBackup.LastWriteTime = [datetime]"2026-01-02"
   $newBackup.LastWriteTime = [datetime]"2026-01-03"
@@ -271,7 +271,7 @@ try {
     -InstallDir $testDir `
     -BackupDir $backupDir `
     -Action DeleteSelected `
-    -File "ai-deep-monitor-middle.zip" `
+    -File "ai-deep-monitor_v2-middle.zip" `
     -Yes
   if (@(Get-ChildItem -LiteralPath $backupDir -File).Count -ne 1) {
     throw "La suppression ciblee Windows n'a pas conserve exactement une sauvegarde."

@@ -41,11 +41,11 @@ done
 
 [[ "$ACTION" =~ ^(list|prune|delete-selected|delete-all)$ ]] || die "Action invalide: $ACTION"
 [[ "$KEEP" =~ ^[0-9]+$ ]] || die "--keep exige un entier positif ou nul."
-[[ -n "$BACKUP_DIR" ]] || BACKUP_DIR="$(dirname "$INSTALL_DIR")/ai-deep-monitor-backups"
+[[ -n "$BACKUP_DIR" ]] || BACKUP_DIR="$(dirname "$INSTALL_DIR")/ai-deep-monitor-v2-backups"
 
 mapfile -d '' backup_files < <(
   find "$BACKUP_DIR" -maxdepth 1 -type f \
-    \( -name 'ai-deep-monitor-*.tar.gz' -o -name 'ai-deep-monitor-*.zip' \) \
+    \( -name 'ai-deep-monitor_v2-*.tar.gz' -o -name 'ai-deep-monitor_v2-*.zip' \) \
     -printf '%T@ %p\0' 2>/dev/null |
     sort -z -nr |
     while IFS= read -r -d '' entry; do
