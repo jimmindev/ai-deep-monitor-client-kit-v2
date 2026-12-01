@@ -212,7 +212,7 @@ ensure_llama_cpp_config "$ENV_FILE"
 [[ -n "$(read_env_value "$ENV_FILE" TERMINAL_SESSION_TTL_SECONDS)" ]] ||
   write_env_value "$ENV_FILE" TERMINAL_SESSION_TTL_SECONDS 300
 [[ -n "$(read_env_value "$ENV_FILE" TERMINAL_POLICY_ADMIN_PASSWORD)" ]] ||
-  write_env_value "$ENV_FILE" TERMINAL_POLICY_ADMIN_PASSWORD ysitech1234
+  write_env_value "$ENV_FILE" TERMINAL_POLICY_ADMIN_PASSWORD "$(new_secret)"
 if [[ "$AUTH_CONFIG_CHANGED" == "true" ]]; then
   log "Configuration d'authentification reparee; les volumes SQL et les comptes existants restent inchanges."
 fi

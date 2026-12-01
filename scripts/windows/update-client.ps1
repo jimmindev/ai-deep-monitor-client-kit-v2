@@ -436,7 +436,7 @@ if (-not $terminalValues["TERMINAL_SESSION_TTL_SECONDS"]) {
   Write-DotEnvValue -Path $envPath -Key "TERMINAL_SESSION_TTL_SECONDS" -Value "300"
 }
 if (-not $terminalValues["TERMINAL_POLICY_ADMIN_PASSWORD"]) {
-  Write-DotEnvValue -Path $envPath -Key "TERMINAL_POLICY_ADMIN_PASSWORD" -Value "ysitech1234"
+  Write-DotEnvValue -Path $envPath -Key "TERMINAL_POLICY_ADMIN_PASSWORD" -Value (New-Secret -Bytes 24)
 }
 $authRepair = Repair-AuthConfig -Path $envPath
 if ($authRepair.Changed) {

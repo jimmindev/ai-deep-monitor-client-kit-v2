@@ -533,7 +533,7 @@ TELEMETRY_RAW_RETENTION_DAYS=7
 TELEMETRY_ROLLUP_RETENTION_DAYS=365
 HOST_TERMINAL_QUEUE_GID=10003
 TERMINAL_SESSION_TTL_SECONDS=300
-TERMINAL_POLICY_ADMIN_PASSWORD=ysitech1234
+TERMINAL_POLICY_ADMIN_PASSWORD=$(New-Secret -Bytes 24)
 
 CORS_ORIGINS=$CorsOrigins
 
@@ -572,7 +572,7 @@ if (-not $terminalValues["TERMINAL_SESSION_TTL_SECONDS"]) {
   Write-DotEnvValue -Path $envTarget -Key "TERMINAL_SESSION_TTL_SECONDS" -Value "300"
 }
 if (-not $terminalValues["TERMINAL_POLICY_ADMIN_PASSWORD"]) {
-  Write-DotEnvValue -Path $envTarget -Key "TERMINAL_POLICY_ADMIN_PASSWORD" -Value "ysitech1234"
+  Write-DotEnvValue -Path $envTarget -Key "TERMINAL_POLICY_ADMIN_PASSWORD" -Value (New-Secret -Bytes 24)
 }
 if ($authRepair.BootstrapPassword) {
   $bootstrapAdminPassword = $authRepair.BootstrapPassword
