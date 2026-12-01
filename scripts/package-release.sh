@@ -4,7 +4,7 @@ set -Eeuo pipefail
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 REPOSITORY_ROOT="$(cd -- "${SCRIPT_DIR}/.." && pwd -P)"
 OUTPUT_DIR="${1:-${REPOSITORY_ROOT}/artifacts}"
-ROOT_NAME="ai-deep-monitor-client-kit"
+ROOT_NAME="ai-deep-monitor-client-kit-v2"
 ZIP_NAME="${ROOT_NAME}.zip"
 TAR_NAME="${ROOT_NAME}.tar.gz"
 CHECKSUM_NAME="${ROOT_NAME}-SHA256.txt"

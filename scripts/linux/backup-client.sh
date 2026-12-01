@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=client-common.sh
 source "${SCRIPT_DIR}/client-common.sh"
 
-INSTALL_DIR="${HOME}/ai-deep-monitor"
+INSTALL_DIR="${HOME}/ai-deep-monitor-v2"
 DESTINATION_DIR=""
 explicit_destination=false
 destination_kind="network"
@@ -35,7 +35,7 @@ require_command findmnt
 # Resolve only that legacy default through the selected maintenance destination;
 # explicit local destinations remain rejected by findmnt below.
 if [[ "$DESTINATION_DIR" == "${INSTALL_DIR}/.host-agent-state/update-backups" ||
-      "$DESTINATION_DIR" == "/var/lib/ai-deep-monitor-host-terminal/update-backups" ]]; then
+      "$DESTINATION_DIR" == "/var/lib/ai-deep-monitor-v2-host-terminal/update-backups" ]]; then
   DESTINATION_DIR=""
 fi
 

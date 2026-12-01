@@ -19,7 +19,7 @@ sudo bash host_storage_agent/install_linux_service.sh
 
 L’installation prépare les montages partagés et recrée l’API et le planificateur si nécessaire. L’agent terminal doit également être installé : sa clé et son répertoire `host_terminal_jobs` servent à authentifier les demandes. Il n’y a pas de commande shell libre dans cette fonction.
 
-Les associations sont conservées dans `/var/lib/ai-deep-monitor-storage/locations.json`, accessible uniquement à root. Chaque dossier est partagé sous `/mnt/ai-deep-monitor-locations/<identifiant>`, visible dans les conteneurs sous `/host/mnt/ai-deep-monitor-locations/<identifiant>`. L’interface affiche son chemin réel. Le service recrée ces montages après redémarrage, en vérifiant que le système de fichiers d’origine est disponible ; il ne crée pas un dossier de remplacement si le disque est absent.
+Les associations sont conservées dans `/var/lib/ai-deep-monitor-v2-storage/locations.json`, accessible uniquement à root. Chaque dossier est partagé sous `/mnt/ai-deep-monitor-locations/<identifiant>`, visible dans les conteneurs sous `/host/mnt/ai-deep-monitor-locations/<identifiant>`. L’interface affiche son chemin réel. Le service recrée ces montages après redémarrage, en vérifiant que le système de fichiers d’origine est disponible ; il ne crée pas un dossier de remplacement si le disque est absent.
 
 Si la vérification des conteneurs échoue après création, le dossier et son association sont conservés. Corrigez l’accès de l’API et du planificateur, puis réessayez avec le même dossier parent et le même nom. Un agent absent ou trop ancien produit un message explicite, sans simuler une création dans le conteneur. La création sur un hôte Windows n’est pas prise en charge par cet agent Linux.
 

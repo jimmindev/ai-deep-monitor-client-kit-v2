@@ -1,4 +1,7 @@
-# AI Deep Monitor - Client Kit
+# AI-Deep Monitor — Kit Client V2 Preview
+
+Ce kit installe la V2 dans un dossier et un projet Docker dédiés. Ports locaux par défaut : 8182 (interface) et 8012 (API). Une installation V1 doit conserver son kit et son dossier.
+
 
 Kit public d'installation, de mise a jour et de maintenance d'AI Deep Monitor.
 Il ne contient pas les sources React ou API de l'application, uniquement
@@ -6,7 +9,7 @@ l'agent terminal local restreint. L'application est livree sous forme d'images
 Docker privees publiees sur GHCR.
 
 Le kit suit un canal permanent sans numero de version propre. La version
-applicative stable installee par defaut est `v0.1.177`.
+applicative stable installee par defaut est `v2.0.0`.
 
 Le guide pas a pas est disponible dans
 [docs/installation.md](docs/installation.md).
@@ -14,7 +17,7 @@ Le guide pas a pas est disponible dans
 ## Organisation du depot
 
 ```text
-ai-deep-monitor-client-kit/
+ai-deep-monitor-client-kit-v2/
 |-- ai-deep-monitor.sh       # point d'entree Linux et Jetson
 |-- AI-Deep-Monitor.cmd      # double-clic Windows vers le menu
 |-- ai-deep-monitor.ps1      # point d'entree PowerShell
@@ -34,16 +37,16 @@ Pour une utilisation normale, ne lancez que `ai-deep-monitor.sh` ou
 ## Telechargement
 
 - Depot public:
-  [github.com/jimmindev/ai-deep-monitor-client-kit](https://github.com/jimmindev/ai-deep-monitor-client-kit)
+  [github.com/jimmindev/ai-deep-monitor-client-kit-v2](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2)
 - Installateur permanent:
-  [github.com/jimmindev/ai-deep-monitor-client-kit/releases/latest](https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/latest)
+  [github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/latest](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/latest)
 - Linux:
-  [ai-deep-monitor-client-kit.tar.gz](https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/download/latest/ai-deep-monitor-client-kit.tar.gz)
+  [ai-deep-monitor-client-kit-v2.tar.gz](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/download/latest/ai-deep-monitor-client-kit-v2.tar.gz)
 - Windows:
-  [ai-deep-monitor-client-kit.zip](https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/download/latest/ai-deep-monitor-client-kit.zip)
+  [ai-deep-monitor-client-kit-v2.zip](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/download/latest/ai-deep-monitor-client-kit-v2.zip)
 
 Les deux archives utilisent toujours le meme dossier racine
-`ai-deep-monitor-client-kit`. Elles ne dispersent pas leurs fichiers dans le
+`ai-deep-monitor-client-kit-v2`. Elles ne dispersent pas leurs fichiers dans le
 dossier courant et une mise a jour ne cree aucun dossier versionne.
 
 L'action **Mettre a jour** actualise maintenant les deux couches du client:
@@ -73,8 +76,8 @@ utilisent alors le nouveau suivi de migration.
 Le depot peut aussi etre clone sans authentification:
 
 ```bash
-git clone https://github.com/jimmindev/ai-deep-monitor-client-kit.git
-cd ai-deep-monitor-client-kit
+git clone https://github.com/jimmindev/ai-deep-monitor-client-kit-v2.git
+cd ai-deep-monitor-client-kit-v2
 ```
 
 Le depot du kit est public, mais les images Docker de l'application restent
@@ -199,10 +202,10 @@ Telecharger puis extraire l'archive:
 mkdir -p ~/aidp
 cd ~/aidp
 curl -fL \
-  -o ai-deep-monitor-client-kit.tar.gz \
-  https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/download/latest/ai-deep-monitor-client-kit.tar.gz
-tar -xzf ai-deep-monitor-client-kit.tar.gz
-cd ai-deep-monitor-client-kit
+  -o ai-deep-monitor-client-kit-v2.tar.gz \
+  https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/download/latest/ai-deep-monitor-client-kit-v2.tar.gz
+tar -xzf ai-deep-monitor-client-kit-v2.tar.gz
+cd ai-deep-monitor-client-kit-v2
 ```
 
 Lancer ensuite l'outil unique:
@@ -215,7 +218,7 @@ chmod +x ./*.sh
 Le menu affiche un numero devant chaque action. Saisissez ce numero puis
 validez avec `Entree`; `0` quitte ou revient au menu precedent. Le menu reste
 ouvert apres chaque action, y compris lorsqu'une commande affiche une erreur.
-Le dossier d'installation par defaut est `~/ai-deep-monitor`.
+Le dossier d'installation par defaut est `~/ai-deep-monitor-v2`.
 
 Dans le gestionnaire de sauvegardes, **Supprimer une selection** affiche les
 archives avec leur numero et leur taille. Saisissez un ou plusieurs numeros,
@@ -225,7 +228,7 @@ reste obligatoire avant la suppression.
 Installation personnalisee:
 
 ```bash
-./ai-deep-monitor.sh --install-dir /opt/ai-deep-monitor
+./ai-deep-monitor.sh --install-dir /opt/ai-deep-monitor-v2
 ```
 
 L'utilisation de `/opt` demande que le dossier soit accessible en ecriture.
@@ -234,7 +237,7 @@ Le dossier utilisateur par defaut reste le choix le plus simple.
 ## Installation Windows
 
 Telecharger et extraire l'archive ZIP depuis la
-[derniere release](https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/latest),
+[derniere release](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/latest),
 puis double-cliquer sur `AI-Deep-Monitor.cmd`. Le menu s'ouvre directement.
 PowerShell reste disponible si les doubles-clics sont bloques:
 
@@ -246,7 +249,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 Le menu affiche un numero devant chaque action. Saisissez ce numero puis
 validez avec `Entree`; `0` quitte ou revient au menu precedent. Il revient
 automatiquement apres chaque action. Le dossier par defaut est
-`C:\ai-deep-monitor`.
+`C:\ai-deep-monitor-v2`.
 
 Le gestionnaire de sauvegardes Windows utilise la meme selection numerique:
 les archives peuvent etre choisies par numeros ou plages, par exemple
@@ -283,29 +286,29 @@ Ne supprimez jamais `.env` sans sauvegarde.
 Le meme point d'entree pilote toute l'installation:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh
+~/ai-deep-monitor-v2/ai-deep-monitor.sh
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1
 ```
 
 Il est aussi utilisable sans menu:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh status
-~/ai-deep-monitor/ai-deep-monitor.sh logs
-~/ai-deep-monitor/ai-deep-monitor.sh backup
-~/ai-deep-monitor/ai-deep-monitor.sh backups list
-~/ai-deep-monitor/ai-deep-monitor.sh update
+~/ai-deep-monitor-v2/ai-deep-monitor.sh status
+~/ai-deep-monitor-v2/ai-deep-monitor.sh logs
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backup
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups list
+~/ai-deep-monitor-v2/ai-deep-monitor.sh update
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command status
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command logs
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backup
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction List
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command update
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command status
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command logs
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backup
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction List
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command update
 ```
 
 La verification est automatique, mais l'installation de la mise a jour reste
@@ -316,13 +319,13 @@ manuelle. Le script de mise a jour cree une sauvegarde avant tout changement.
 Linux:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh update
+~/ai-deep-monitor-v2/ai-deep-monitor.sh update
 ```
 
 Windows:
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command update
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command update
 ```
 
 La mise a jour conserve les comptes, les volumes MySQL, les donnees
@@ -339,13 +342,13 @@ v0.1.51, seule l'identitÃ© locale Ã©pinglÃ©e dans `signing-policy.json` es
 Linux:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh backup
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backup
 ```
 
 Windows:
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backup
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backup
 ```
 
 La sauvegarde contient MySQL, les donnees API, les MIB importees et les
@@ -360,15 +363,15 @@ Pour les lister, conserver uniquement les cinq plus recentes ou toutes les
 supprimer:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh backups list
-~/ai-deep-monitor/ai-deep-monitor.sh backups prune 5
-~/ai-deep-monitor/ai-deep-monitor.sh backups delete-all
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups list
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups prune 5
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups delete-all
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction List
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction Prune -KeepBackups 5
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction DeleteAll
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction List
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction Prune -KeepBackups 5
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction DeleteAll
 ```
 
 La suppression totale exige une confirmation renforcee. Le guide detaille
@@ -379,14 +382,14 @@ quand une archive est creee et la politique de retention recommandee.
 Linux:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh restore \
+~/ai-deep-monitor-v2/ai-deep-monitor.sh restore \
   /mnt/nas/sauvegardes/ai-deep-monitor-v0.1.48-DATE.tar.gz
 ```
 
 Windows:
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command restore
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command restore
 ```
 
 Linux accepte les sauvegardes `.tar.gz` du kit Linux et les archives `.zip`
@@ -397,21 +400,21 @@ produites sous Windows.
 Partielle, en conservant les volumes et les fichiers:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh uninstall
+~/ai-deep-monitor-v2/ai-deep-monitor.sh uninstall
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command uninstall
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command uninstall
 ```
 
 Complete, avec sauvegarde automatique avant suppression:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh purge
+~/ai-deep-monitor-v2/ai-deep-monitor.sh purge
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command purge
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command purge
 ```
 
 La commande `purge` exige la saisie de `SUPPRIMER`, cree une sauvegarde hors
@@ -423,7 +426,7 @@ applicatifs, les images Docker du stack et les fichiers d'installation.
 Linux:
 
 ```bash
-cd ~/ai-deep-monitor
+cd ~/ai-deep-monitor-v2
 docker compose --env-file .env -f docker-compose.release.yml ps
 docker compose --env-file .env -f docker-compose.release.yml logs --tail=200
 ```
@@ -431,7 +434,7 @@ docker compose --env-file .env -f docker-compose.release.yml logs --tail=200
 Windows:
 
 ```powershell
-cd C:\ai-deep-monitor
+cd C:\ai-deep-monitor-v2
 docker compose --env-file .env -f docker-compose.release.yml ps
 docker compose --env-file .env -f docker-compose.release.yml logs --tail=200
 ```

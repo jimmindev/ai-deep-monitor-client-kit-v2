@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=client-common.sh
 source "${SCRIPT_DIR}/client-common.sh"
 
-INSTALL_DIR="${HOME}/ai-deep-monitor"
+INSTALL_DIR="${HOME}/ai-deep-monitor-v2"
 CHECK_ONLY=false
 
 usage() {
@@ -31,7 +31,7 @@ INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd -P)"
 ENV_FILE="${INSTALL_DIR}/.env"
 AGENT_DIR="${INSTALL_DIR}/host_terminal_agent"
 INSTALLER="${AGENT_DIR}/install_linux_service.sh"
-SERVICE_NAME="ai-deep-monitor-host-terminal.service"
+SERVICE_NAME="ai-deep-monitor-v2-host-terminal.service"
 TIME_SERVICE_NAME="ai-deep-monitor-host-time.service"
 STATUS_FILE="${INSTALL_DIR}/host_terminal_jobs/status.json"
 KEY_FILE="${INSTALL_DIR}/host_terminal_jobs/.agent-key"

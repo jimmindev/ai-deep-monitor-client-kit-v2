@@ -1,6 +1,6 @@
 # GitHub Actions suspendues
 
-Depuis le 29 septembre 2026, GitHub Actions est désactivé au niveau des dépôts `jimmindev/ai-deep-monitor` et `jimmindev/ai-deep-monitor-client-kit` (`enabled=false`). Les workflows sont conservés sans modification pour permettre leur réactivation.
+Depuis le 29 septembre 2026, GitHub Actions est désactivé au niveau des dépôts `jimmindev/ai-deep-monitor-v2` et `jimmindev/ai-deep-monitor-client-kit-v2` (`enabled=false`). Les workflows sont conservés sans modification pour permettre leur réactivation.
 
 **Ne pas réactiver GitHub Actions sans une demande explicite de l’utilisateur.** Une demande de patch, publication ou déploiement ne constitue pas une demande de réactivation.
 
@@ -18,11 +18,11 @@ Si le code API/frontend change, construire et publier depuis un poste autorisé 
 2. Après autorisation explicite, exécuter :
 
 ```powershell
-gh api -X PUT repos/jimmindev/ai-deep-monitor/actions/permissions -F enabled=true
-gh api -X PUT repos/jimmindev/ai-deep-monitor-client-kit/actions/permissions -F enabled=true
+gh api -X PUT repos/jimmindev/ai-deep-monitor-v2/actions/permissions -F enabled=true
+gh api -X PUT repos/jimmindev/ai-deep-monitor-client-kit-v2/actions/permissions -F enabled=true
 ```
 
-3. Vérifier avec `gh api repos/jimmindev/ai-deep-monitor/actions/permissions` et l’équivalent pour le kit. Si un workflow a été désactivé individuellement entre-temps, le réactiver explicitement avec `gh workflow enable <fichier> --repo <dépôt>`.
+3. Vérifier avec `gh api repos/jimmindev/ai-deep-monitor-v2/actions/permissions` et l’équivalent pour le kit. Si un workflow a été désactivé individuellement entre-temps, le réactiver explicitement avec `gh workflow enable <fichier> --repo <dépôt>`.
 4. Lancer d’abord les validations manuelles nécessaires. Ne lancer les workflows de publication qu’après validation : ils peuvent remplacer les tags d’images et les archives de la release latest.
 5. Documenter la date de réactivation et l’autorisation dans ce fichier.
 

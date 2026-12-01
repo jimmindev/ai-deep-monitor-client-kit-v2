@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory = $true)]
   [string]$BackupFile,
-  [string]$InstallDir = "C:\ai-deep-monitor",
+  [string]$InstallDir = "C:\ai-deep-monitor-v2",
   [switch]$NoStart,
   [switch]$Yes
 )

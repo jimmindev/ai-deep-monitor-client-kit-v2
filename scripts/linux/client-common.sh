@@ -2,7 +2,7 @@
 
 set -Eeuo pipefail
 
-export DEFAULT_APP_VERSION="v0.1.177"
+export DEFAULT_APP_VERSION="v2.0.0"
 export DOCKER_PLATFORM=""
 LLAMA_CPP_DEFAULT_CPU_IMAGE='ghcr.io/ggml-org/llama.cpp:server@sha256:fcca4dac388066ca93db561751e8caf5fc7d46d9df5f00a7422026db68468e31'
 LLAMA_CPP_DEFAULT_CUDA_IMAGE='ghcr.io/ggml-org/llama.cpp:server-cuda@sha256:8557e3d273aa6010d46f355e826348b691ba3ddffccae8eaf0150596bbc3ec42'
@@ -955,7 +955,7 @@ validate_private_images_access() {
   local token="$4"
   local image
 
-  for image in ai-deep-monitor-api ai-deep-monitor-frontend; do
+  for image in ai-deep-monitor-v2-api ai-deep-monitor-v2-frontend; do
     ghcr_manifest_available "$owner" "$image" "$reference" "$user" "$token" ||
       die "Le compte ou token fourni ne peut pas lire ${owner}/${image}:${reference}. Utilisez un token limite a read:packages et autorise pour le depot prive."
   done
@@ -1015,9 +1015,9 @@ latest_common_app_version() {
   local user="$2"
   local token="$3"
   local api_versions frontend_versions
-  api_versions="$(ghcr_tags "$owner" "ai-deep-monitor-api" "$user" "$token")" ||
+  api_versions="$(ghcr_tags "$owner" "ai-deep-monitor-v2-api" "$user" "$token")" ||
     die "Impossible de lire les versions API sur GHCR."
-  frontend_versions="$(ghcr_tags "$owner" "ai-deep-monitor-frontend" "$user" "$token")" ||
+  frontend_versions="$(ghcr_tags "$owner" "ai-deep-monitor-v2-frontend" "$user" "$token")" ||
     die "Impossible de lire les versions frontend sur GHCR."
 
   comm -12 \

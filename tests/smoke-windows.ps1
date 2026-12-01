@@ -110,8 +110,8 @@ try {
   # Simule la release permanente et verifie le remplacement effectif des
   # installateurs, de la documentation et de l'agent sans lancer Docker.
   $fixtureParent = Join-Path $clientKitReleaseDir "package"
-  $fixtureRoot = Join-Path $fixtureParent "ai-deep-monitor-client-kit"
-  $releaseArchive = Join-Path $clientKitReleaseDir "ai-deep-monitor-client-kit.zip"
+  $fixtureRoot = Join-Path $fixtureParent "ai-deep-monitor-client-kit-v2"
+  $releaseArchive = Join-Path $clientKitReleaseDir "ai-deep-monitor-client-kit-v2.zip"
   New-Item -ItemType Directory -Path $fixtureRoot -Force | Out-Null
   foreach ($directory in @("deploy", "docs", "host_terminal_agent", "scripts")) {
     Copy-Item -LiteralPath (Join-Path $repositoryRoot $directory) -Destination $fixtureRoot -Recurse -Force
@@ -123,8 +123,8 @@ try {
   Compress-Archive -LiteralPath $fixtureRoot -DestinationPath $releaseArchive -Force
   $releaseHash = (Get-FileHash -LiteralPath $releaseArchive -Algorithm SHA256).Hash.ToLowerInvariant()
   Set-Content `
-    -LiteralPath (Join-Path $clientKitReleaseDir "ai-deep-monitor-client-kit-SHA256.txt") `
-    -Value "$releaseHash  ai-deep-monitor-client-kit.zip" `
+    -LiteralPath (Join-Path $clientKitReleaseDir "ai-deep-monitor-client-kit-v2-SHA256.txt") `
+    -Value "$releaseHash  ai-deep-monitor-client-kit-v2.zip" `
     -Encoding ASCII
   Set-Content -LiteralPath (Join-Path $testDir "README_CLIENT.md") -Value "ANCIEN_CLIENT_KIT" -Encoding ASCII
   $previousReleaseBase = $env:AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE
@@ -145,8 +145,8 @@ try {
   }
 
   Set-Content `
-    -LiteralPath (Join-Path $clientKitReleaseDir "ai-deep-monitor-client-kit-SHA256.txt") `
-    -Value "$(('0' * 64))  ai-deep-monitor-client-kit.zip" `
+    -LiteralPath (Join-Path $clientKitReleaseDir "ai-deep-monitor-client-kit-v2-SHA256.txt") `
+    -Value "$(('0' * 64))  ai-deep-monitor-client-kit-v2.zip" `
     -Encoding ASCII
   Set-Content -LiteralPath (Join-Path $testDir "README_CLIENT.md") -Value "FICHIER_A_CONSERVER" -Encoding ASCII
   $invalidArchiveRejected = $false

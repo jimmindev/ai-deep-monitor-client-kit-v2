@@ -225,7 +225,7 @@ function Assert-AiMonitorGhcrPrivateImagesAccess {
 
   $basicBytes = [Text.Encoding]::ASCII.GetBytes("${GithubUser}:${GithubToken}")
   $basic = [Convert]::ToBase64String($basicBytes)
-  foreach ($imageName in @('ai-deep-monitor-api', 'ai-deep-monitor-frontend')) {
+  foreach ($imageName in @('ai-deep-monitor-v2-api', 'ai-deep-monitor-v2-frontend')) {
     try {
       $scope = "repository:${Owner}/${imageName}:pull"
       $tokenUri = "https://ghcr.io/token?service=ghcr.io&scope=$([uri]::EscapeDataString($scope))"

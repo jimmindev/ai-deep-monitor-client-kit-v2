@@ -1,5 +1,5 @@
 param(
-  [string]$InstallDir = "C:\ai-deep-monitor"
+  [string]$InstallDir = "C:\ai-deep-monitor-v2"
 )
 
 $ErrorActionPreference = "Stop"
@@ -114,11 +114,11 @@ if (-not $githubUser -or -not $plainToken) {
   Write-Host "Verification avec les identifiants GHCR configures dans .env."
 }
 
-$frontendBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-frontend" -GithubUser $githubUser -GithubToken $plainToken
-$apiBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-api" -GithubUser $githubUser -GithubToken $plainToken
+$frontendBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-v2-frontend" -GithubUser $githubUser -GithubToken $plainToken
+$apiBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-v2-api" -GithubUser $githubUser -GithubToken $plainToken
 
-$frontendTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-frontend" -BearerToken $frontendBearer
-$apiTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-api" -BearerToken $apiBearer
+$frontendTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-v2-frontend" -BearerToken $frontendBearer
+$apiTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-v2-api" -BearerToken $apiBearer
 
 $latestFrontend = Get-LatestStableTag -Tags $frontendTags
 $latestApi = Get-LatestStableTag -Tags $apiTags

@@ -14,12 +14,12 @@ est installe automatiquement si necessaire.
 
 Telechargez la derniere archive depuis la page publique:
 
-[Derniere version du Client Kit](https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/latest)
+[Derniere version du Client Kit](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/latest)
 
-- Windows: `ai-deep-monitor-client-kit.zip`
-- Linux ou NVIDIA Jetson: `ai-deep-monitor-client-kit.tar.gz`
+- Windows: `ai-deep-monitor-client-kit-v2.zip`
+- Linux ou NVIDIA Jetson: `ai-deep-monitor-client-kit-v2.tar.gz`
 
-Les deux archives utilisent toujours le dossier `ai-deep-monitor-client-kit`.
+Les deux archives utilisent toujours le dossier `ai-deep-monitor-client-kit-v2`.
 Le kit demande un utilisateur GitHub et un token autorise a lire les images
 privees de l'application sur `ghcr.io`.
 Cette saisie est obligatoire pour chaque installation ou reparation lancee
@@ -30,7 +30,7 @@ ne peut pas installer une application utilisable.
 
 ## Installation Windows
 
-1. Extrayez `ai-deep-monitor-client-kit.zip`.
+1. Extrayez `ai-deep-monitor-client-kit-v2.zip`.
 2. Double-cliquez sur `AI-Deep-Monitor.cmd`.
 
 Le lanceur ouvre directement le menu. Si l'ouverture par double-clic est
@@ -44,7 +44,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 Saisissez le numero de **Installer ou reparer**, puis validez avec `Entree`.
 Le menu reste ouvert apres l'operation ou apres une erreur. Le
-dossier d'installation par defaut est `C:\ai-deep-monitor`.
+dossier d'installation par defaut est `C:\ai-deep-monitor-v2`.
 
 Docker Desktop est installe avec `winget` s'il est absent. Il doit utiliser le
 mode **Linux containers**. Un GPU NVIDIA n'est pas obligatoire: l'installateur
@@ -56,10 +56,10 @@ teste CUDA dans Docker et choisit automatiquement le profil `nvidia` ou `cpu`.
 mkdir -p ~/aidp
 cd ~/aidp
 curl -fL \
-  -o ai-deep-monitor-client-kit.tar.gz \
-  https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/download/latest/ai-deep-monitor-client-kit.tar.gz
-tar -xzf ai-deep-monitor-client-kit.tar.gz
-cd ai-deep-monitor-client-kit
+  -o ai-deep-monitor-client-kit-v2.tar.gz \
+  https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/download/latest/ai-deep-monitor-client-kit-v2.tar.gz
+tar -xzf ai-deep-monitor-client-kit-v2.tar.gz
+cd ai-deep-monitor-client-kit-v2
 chmod +x ./*.sh
 ./ai-deep-monitor.sh
 ```
@@ -67,7 +67,7 @@ chmod +x ./*.sh
 Saisissez le numero de **Installer ou reparer**, puis validez avec `Entree`.
 Le menu reste ouvert apres l'operation ou apres une erreur. Le choix `0`
 permet de quitter. Le dossier d'installation par defaut est
-`~/ai-deep-monitor`.
+`~/ai-deep-monitor-v2`.
 
 L’installation Linux démarre aussi deux services systemd hôtes : un service
 limité pour appliquer le fuseau et le serveur NTP depuis l’interface Docker,
@@ -89,17 +89,17 @@ au lieu de bloquer toute l'application.
 Forcer un profil ou demander une nouvelle detection:
 
 ```bash
-~/ai-deep-monitor/update-client.sh --llama-profile cpu
-~/ai-deep-monitor/update-client.sh --redetect-llama-runtime
-~/ai-deep-monitor/update-client.sh --llama-profile jetson --require-gpu
+~/ai-deep-monitor-v2/update-client.sh --llama-profile cpu
+~/ai-deep-monitor-v2/update-client.sh --redetect-llama-runtime
+~/ai-deep-monitor-v2/update-client.sh --llama-profile jetson --require-gpu
 ```
 
 Sous Windows:
 
 ```powershell
-C:\ai-deep-monitor\update-client.ps1 -LlamaProfile cpu
-C:\ai-deep-monitor\update-client.ps1 -RedetectLlamaRuntime
-C:\ai-deep-monitor\update-client.ps1 -LlamaProfile nvidia -RequireGpu
+C:\ai-deep-monitor-v2\update-client.ps1 -LlamaProfile cpu
+C:\ai-deep-monitor-v2\update-client.ps1 -RedetectLlamaRuntime
+C:\ai-deep-monitor-v2\update-client.ps1 -LlamaProfile nvidia -RequireGpu
 ```
 
 Pour une version CUDA non encore repertoriee, definissez dans `.env`
@@ -112,7 +112,7 @@ construction locale et force le repli CPU en mode automatique.
 La construction locale de llama.cpp est volontairement effectuee une seule
 fois. Elle utilise quatre taches par defaut pour limiter la consommation de RAM
 partagee. Sur une petite machine, ajoutez cette ligne dans
-`~/ai-deep-monitor/.env` avant de relancer l'installation:
+`~/ai-deep-monitor-v2/.env` avant de relancer l'installation:
 
 ```env
 LLAMA_CPP_CUDA_BUILD_JOBS=2
@@ -121,7 +121,7 @@ LLAMA_CPP_CUDA_BUILD_JOBS=2
 Pour imposer CUDA et refuser tout repli CPU:
 
 ```bash
-~/ai-deep-monitor/install-client.sh --llama-profile jetson --require-gpu
+~/ai-deep-monitor-v2/install-client.sh --llama-profile jetson --require-gpu
 ```
 
 Prevoir au minimum 20 Go libres pour les images, le cache de construction et le
@@ -147,7 +147,7 @@ llama.cpp`. Le kit ne doit plus commencer par telecharger l'image generique
 `server-cuda`. Apres le demarrage:
 
 ```bash
-~/ai-deep-monitor/verify-llama-gpu.sh
+~/ai-deep-monitor-v2/verify-llama-gpu.sh
 docker ps --filter name=ai-monitor-client
 curl -fsS http://127.0.0.1:8000/health
 ```
@@ -171,11 +171,11 @@ a la fin de l'installation.
 Relancez le meme outil depuis le dossier d'installation:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh
+~/ai-deep-monitor-v2/ai-deep-monitor.sh
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1
 ```
 
 Le menu actuel propose:
@@ -236,7 +236,7 @@ une mise à jour Linux sans nouveau point de retour.
 
 Si une ancienne version du Client Kit bloque la mise à jour intégrée faute de
 destination, actualisez d'abord ses scripts sans changer la version Docker :
-`~/ai-deep-monitor/update-client.sh --refresh-kit-only`. Reprenez ensuite la
+`~/ai-deep-monitor-v2/update-client.sh --refresh-kit-only`. Reprenez ensuite la
 mise à jour depuis l'application. L'archive de sécurité sera écrite sur le
 partage réseau monté ou, en son absence, dans le volume Docker de maintenance.
 
@@ -263,17 +263,17 @@ par exemple `1,3,5-7`. Une saisie vide annule la selection.
 Commandes directes:
 
 ```bash
-~/ai-deep-monitor/ai-deep-monitor.sh backups list
-~/ai-deep-monitor/ai-deep-monitor.sh backups prune 5
-~/ai-deep-monitor/ai-deep-monitor.sh backups delete-selected
-~/ai-deep-monitor/ai-deep-monitor.sh backups delete-all
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups list
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups prune 5
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups delete-selected
+~/ai-deep-monitor-v2/ai-deep-monitor.sh backups delete-all
 ```
 
 ```powershell
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction List
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction Prune -KeepBackups 5
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction DeleteSelected
-C:\ai-deep-monitor\ai-deep-monitor.ps1 -Command backups -BackupAction DeleteAll
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction List
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction Prune -KeepBackups 5
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction DeleteSelected
+C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command backups -BackupAction DeleteAll
 ```
 
 La politique conseillee est de conserver au minimum les trois dernieres
@@ -323,7 +323,7 @@ session existante. Une erreur `500` sur `/api/auth/login` ne l'est pas.
 Configurez le service dans Réseau et date / heure, puis activez le profil sur un hôte Linux dédié. Vérifiez le réseau avant de lancer un serveur DHCP.
 
 ```bash
-cd /opt/ai-deep-monitor
+cd /opt/ai-deep-monitor-v2
 docker compose --env-file .env -f docker-compose.release.yml -f docker-compose.dhcp.yml --profile dhcp up -d --build dhcp-server
 ```
 

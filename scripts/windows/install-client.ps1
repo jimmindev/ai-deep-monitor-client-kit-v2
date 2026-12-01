@@ -1,9 +1,9 @@
 param(
-  [string]$InstallDir = "C:\ai-deep-monitor",
-  [string]$AppVersion = "v0.1.177",
+  [string]$InstallDir = "C:\ai-deep-monitor-v2",
+  [string]$AppVersion = "v2.0.0",
   [string]$GithubOwner = "jimmindev",
-  [int]$FrontendPort = 80,
-  [int]$ApiPort = 8000,
+  [int]$FrontendPort = 8182,
+  [int]$ApiPort = 8012,
   [string]$CorsOrigins = "",
   [ValidateSet("", "auto", "cpu", "nvidia")][string]$LlamaProfile = "",
   [switch]$RequireGpu,
@@ -248,7 +248,7 @@ function Get-ExistingDataVolumes {
       "${ProjectName}_client_sandbox_jobs"
     )
     $volumes = @(& docker volume ls --format "{{.Name}}" 2>$null | Where-Object { $_ -in $expectedNames })
-    foreach ($containerName in @("ai-monitor-client-mysql", "ai-monitor-client-api", "ai-monitor-client-llama-cpp", "ai-monitor-client-ollama")) {
+    foreach ($containerName in @("ai-monitor-client-v2-mysql", "ai-monitor-client-v2-api", "ai-monitor-client-v2-llama-cpp", "ai-monitor-client-v2-ollama")) {
       $containerRows = @(& docker ps -a --filter "name=^/${containerName}$" --format "{{.ID}}" 2>$null)
       if ($containerRows.Count -eq 0) { continue }
       $mounted = @(& docker inspect --format '{{range .Mounts}}{{if eq .Type "volume"}}{{.Name}}{{println}}{{end}}{{end}}' $containerRows[0] 2>$null)
@@ -374,6 +374,9 @@ if (-not $composeSource) {
 
 $composeTarget = Join-Path $installPath.FullName "docker-compose.release.yml"
 $envTarget = Join-Path $installPath.FullName ".env"
+if ((Test-Path -LiteralPath $envTarget) -and (Read-DotEnv -Path $envTarget)["AI_DEEP_MONITOR_EDITION"] -ne "v2") {
+  throw "Ce dossier contient une installation hors canal V2. Choisissez un dossier V2 distinct."
+}
 $projectName = ([IO.Path]::GetFileName($installPath.FullName)).ToLowerInvariant() -replace "[^a-z0-9_-]", ""
 if (-not $projectName) { $projectName = "ai-deep-monitor" }
 
@@ -455,12 +458,12 @@ $requestedApiPort = $ApiPort
 $FrontendPort = Get-RuntimePort `
   -PreferredPort $FrontendPort `
   -ProjectName $projectName `
-  -FallbackPorts @(8080) `
+  -FallbackPorts @(8183) `
   -Strict:$StrictPorts
 $ApiPort = Get-RuntimePort `
   -PreferredPort $ApiPort `
   -ProjectName $projectName `
-  -FallbackPorts @(8001) `
+  -FallbackPorts @(8013) `
   -ExcludedPorts @($FrontendPort) `
   -Strict:$StrictPorts
 
@@ -487,9 +490,10 @@ GITHUB_REPOSITORY_NAME=ai-deep-monitor
 APP_VERSION=$AppVersion
 APP_CHANNEL=stable
 DOCKER_PLATFORM=$dockerPlatform
+AI_DEEP_MONITOR_EDITION=v2
 UPDATE_CHECK_ENABLED=true
 UPDATE_CHECK_CHANNEL=stable
-UPDATE_CHECK_BRANCH=main
+UPDATE_CHECK_BRANCH=develop-v2
 UPDATE_CHECK_USER=
 UPDATE_CHECK_TOKEN=
 
@@ -647,7 +651,7 @@ try {
   Show-StartupDiagnostics -ComposePath $composeTarget -EnvPath $envTarget
   throw
 }
-if (-not (Wait-ForHealthyContainer -ContainerName "ai-monitor-client-api")) {
+if (-not (Wait-ForHealthyContainer -ContainerName "ai-monitor-client-v2-api")) {
   Show-StartupDiagnostics -ComposePath $composeTarget -EnvPath $envTarget
   throw "L'API n'est pas devenue operationnelle. Consulte les journaux ci-dessus."
 }

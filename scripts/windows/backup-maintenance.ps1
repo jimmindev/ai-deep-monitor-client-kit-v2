@@ -1,5 +1,5 @@
 param(
-  [string]$InstallDir = "C:\ai-deep-monitor",
+  [string]$InstallDir = "C:\ai-deep-monitor-v2",
   [string]$BackupDir = "",
   [ValidateSet("List", "Prune", "DeleteSelected", "DeleteAll")]
   [string]$Action = "List",

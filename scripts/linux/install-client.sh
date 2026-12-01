@@ -55,11 +55,11 @@ install_host_terminal_agent() {
   "$repair_script" --install-dir "$INSTALL_DIR"
 }
 
-INSTALL_DIR="${HOME}/ai-deep-monitor"
+INSTALL_DIR="${HOME}/ai-deep-monitor-v2"
 APP_VERSION="$DEFAULT_APP_VERSION"
 GITHUB_OWNER="jimmindev"
-FRONTEND_PORT=80
-API_PORT=8000
+FRONTEND_PORT=8182
+API_PORT=8012
 CORS_ORIGINS=""
 SKIP_DOCKER_LOGIN=false
 STRICT_PORTS=false
@@ -74,9 +74,9 @@ Usage: ./install-client.sh [options]
 
 Options:
   --install-dir CHEMIN       Dossier cible (defaut: ~/ai-deep-monitor)
-  --app-version VERSION      Version applicative (defaut: v0.1.177)
+  --app-version VERSION      Version applicative (defaut: v2.0.0)
   --github-owner NOM         Proprietaire des images GHCR
-  --frontend-port PORT       Port web souhaite (auto: 80 puis 8080)
+  --frontend-port PORT       Port web souhaite (auto: 8182 puis 8183)
   --api-port PORT            Port API souhaite
   --cors-origins URLS        Origines CORS separees par des virgules
   --skip-docker-login        Tests uniquement; exige aussi --no-start
@@ -121,6 +121,9 @@ compose_source="$(kit_source docker-compose.release.yml)" ||
 mkdir -p "$INSTALL_DIR"
 INSTALL_DIR="$(cd "$INSTALL_DIR" && pwd)"
 ENV_FILE="${INSTALL_DIR}/.env"
+if [[ -f "$ENV_FILE" && "$(read_env_value "$ENV_FILE" AI_DEEP_MONITOR_EDITION)" != v2 ]]; then
+  die "Ce dossier contient une installation hors canal V2. Choisissez un dossier V2 distinct."
+fi
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.release.yml"
 PROJECT_NAME="$(project_name_from_dir "$INSTALL_DIR")"
 
@@ -196,8 +199,8 @@ fi
 if [[ "$existing_env" == "true" ]]; then
   FRONTEND_PORT="$(read_env_value "$ENV_FILE" FRONTEND_PORT)"
   API_PORT="$(read_env_value "$ENV_FILE" API_PORT)"
-  FRONTEND_PORT="${FRONTEND_PORT:-80}"
-  API_PORT="${API_PORT:-8000}"
+  FRONTEND_PORT="${FRONTEND_PORT:-8182}"
+  API_PORT="${API_PORT:-8012}"
   requested_frontend_port="$FRONTEND_PORT"
   requested_api_port="$API_PORT"
   [[ -n "$CORS_ORIGINS" ]] || CORS_ORIGINS="$(read_env_value "$ENV_FILE" CORS_ORIGINS)"
@@ -206,7 +209,7 @@ if [[ "$existing_env" == "true" ]]; then
   log "Installation existante detectee: configuration et volumes conserves."
 fi
 
-selected_port="$(select_runtime_port "$FRONTEND_PORT" 8080 "$PROJECT_NAME")"
+selected_port="$(select_runtime_port "$FRONTEND_PORT" 8183 "$PROJECT_NAME")"
 if [[ "$selected_port" != "$FRONTEND_PORT" ]]; then
   [[ "$STRICT_PORTS" == "false" ]] ||
     die "Le port frontend ${FRONTEND_PORT} est occupe par $(describe_port_owner "$FRONTEND_PORT")."
@@ -214,7 +217,7 @@ if [[ "$selected_port" != "$FRONTEND_PORT" ]]; then
   FRONTEND_PORT="$selected_port"
 fi
 
-selected_port="$(select_runtime_port "$API_PORT" 8001 "$PROJECT_NAME" "$FRONTEND_PORT")"
+selected_port="$(select_runtime_port "$API_PORT" 8013 "$PROJECT_NAME" "$FRONTEND_PORT")"
 if [[ "$selected_port" != "$API_PORT" ]]; then
   [[ "$STRICT_PORTS" == "false" ]] ||
     die "Le port API ${API_PORT} est occupe par $(describe_port_owner "$API_PORT")."
@@ -248,9 +251,10 @@ GITHUB_REPOSITORY_NAME=ai-deep-monitor
 APP_VERSION=${APP_VERSION}
 APP_CHANNEL=stable
 DOCKER_PLATFORM=${DOCKER_PLATFORM}
+AI_DEEP_MONITOR_EDITION=v2
 UPDATE_CHECK_ENABLED=true
 UPDATE_CHECK_CHANNEL=stable
-UPDATE_CHECK_BRANCH=main
+UPDATE_CHECK_BRANCH=develop-v2
 UPDATE_CHECK_USER=
 UPDATE_CHECK_TOKEN=
 
@@ -358,7 +362,7 @@ if ! compose_runtime_exec "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE" up -d; the
   die "Le stack Docker n'a pas demarre correctement. Le diagnostic ci-dessus indique le service bloque."
 fi
 
-if ! wait_for_container ai-monitor-client-api 300; then
+if ! wait_for_container ai-monitor-client-v2-api 300; then
   show_startup_diagnostics "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"
   die "L'API n'est pas devenue operationnelle. Le diagnostic ci-dessus indique le service bloque."
 fi

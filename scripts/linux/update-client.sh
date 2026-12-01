@@ -64,9 +64,9 @@ install_host_terminal_agent() {
 }
 
 stage_latest_client_kit() {
-  local release_base="${AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE:-https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/download/latest}"
-  local archive_name='ai-deep-monitor-client-kit.tar.gz'
-  local checksum_name='ai-deep-monitor-client-kit-SHA256.txt'
+  local release_base="${AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE:-https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/download/latest}"
+  local archive_name='ai-deep-monitor-client-kit-v2.tar.gz'
+  local checksum_name='ai-deep-monitor-client-kit-v2-SHA256.txt'
   local archive_file checksum_file listing_file expected_hash actual_hash entry
 
   require_command tar
@@ -95,7 +95,7 @@ stage_latest_client_kit() {
   tar -tzf "$archive_file" >"$listing_file"
   while IFS= read -r entry; do
     case "$entry" in
-      ai-deep-monitor-client-kit|ai-deep-monitor-client-kit/*) ;;
+      ai-deep-monitor-client-kit-v2|ai-deep-monitor-client-kit-v2/*) ;;
       *) die "Chemin inattendu dans l'archive du Client Kit: ${entry}" ;;
     esac
     case "/${entry}/" in
@@ -107,7 +107,7 @@ stage_latest_client_kit() {
   fi
 
   tar --no-same-owner --no-same-permissions -xzf "$archive_file" -C "$CLIENT_KIT_STAGE_DIR"
-  CLIENT_KIT_STAGE_ROOT="${CLIENT_KIT_STAGE_DIR}/ai-deep-monitor-client-kit"
+  CLIENT_KIT_STAGE_ROOT="${CLIENT_KIT_STAGE_DIR}/ai-deep-monitor-client-kit-v2"
   [[ -x "${CLIENT_KIT_STAGE_ROOT}/scripts/linux/update-client.sh" ]] ||
     die "Le nouveau script de mise a jour Linux est absent de l'archive."
 }
@@ -123,7 +123,7 @@ run_latest_client_kit_updater() {
   exit "$status"
 }
 
-INSTALL_DIR="${HOME}/ai-deep-monitor"
+INSTALL_DIR="${HOME}/ai-deep-monitor-v2"
 APP_VERSION=""
 SKIP_DOCKER_LOGIN=false
 SKIP_BACKUP=false
@@ -178,6 +178,9 @@ done
   die "Profil llama.cpp invalide: ${LLAMA_PROFILE}"
 
 ENV_FILE="${INSTALL_DIR}/.env"
+if [[ -f "$ENV_FILE" && "$(read_env_value "$ENV_FILE" AI_DEEP_MONITOR_EDITION)" != v2 ]]; then
+  die "Ce dossier ne correspond pas au canal V2."
+fi
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.release.yml"
 [[ -f "$ENV_FILE" ]] || die "Installation introuvable: ${ENV_FILE}"
 [[ -f "$COMPOSE_FILE" ]] || die "Installation introuvable: ${COMPOSE_FILE}"
@@ -311,7 +314,7 @@ if ! compose_runtime_exec "$project_name" "$COMPOSE_FILE" "$ENV_FILE" up -d --pu
   die "Le stack Docker n'a pas redemarre. Le fichier ${ENV_FILE}.before-${APP_VERSION}.bak permet un retour arriere."
 fi
 
-if ! wait_for_container ai-monitor-client-api 300; then
+if ! wait_for_container ai-monitor-client-v2-api 300; then
   show_startup_diagnostics "$project_name" "$COMPOSE_FILE" "$ENV_FILE"
   die "L'API n'est pas operationnelle apres la mise a jour. Le fichier ${ENV_FILE}.before-${APP_VERSION}.bak permet un retour arriere."
 fi

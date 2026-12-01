@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE_ROOT = "ai-deep-monitor-client-kit"
+PACKAGE_ROOT = "ai-deep-monitor-client-kit-v2"
 INCLUDED_DIRS = {"deploy", "docs", "host_terminal_agent", "host_storage_agent", "scripts"}
 INCLUDED_FILES = {
     "AI-Deep-Monitor.cmd", "ai-deep-monitor.ps1", "ai-deep-monitor.sh",

@@ -82,8 +82,8 @@ try {
   [IO.File]::WriteAllText((Join-Path $dockerConfigDir "config.json"), $authConfig, [Text.UTF8Encoding]::new($false))
 
   $repositories = @(
-    "ghcr.io/$trustedOwner/ai-deep-monitor-api",
-    "ghcr.io/$trustedOwner/ai-deep-monitor-frontend"
+    "ghcr.io/$trustedOwner/ai-deep-monitor-v2-api",
+    "ghcr.io/$trustedOwner/ai-deep-monitor-v2-frontend"
   )
   foreach ($repository in $repositories) {
     $digestReference = Get-LocalDigestReference -Repository $repository

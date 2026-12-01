@@ -1660,7 +1660,7 @@ class HostAgent:
                         "inspect",
                         "--format",
                         "{{if .State.Health}}{{.State.Health.Status}}{{else}}{{.State.Status}}{{end}}",
-                        "ai-monitor-client-api",
+                        "ai-monitor-client-v2-api",
                     ],
                     cwd=str(self.install_dir),
                     stdin=subprocess.DEVNULL,

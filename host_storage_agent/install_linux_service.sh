@@ -32,12 +32,12 @@ fi
   exit 1
 }
 
-mkdir -p /media /mnt /run/media /media/ai-deep-monitor /opt/ai-deep-monitor-storage
-[[ ! -L /media/ai-deep-monitor ]] || { echo 'Racine de montage non sûre.' >&2; exit 1; }
-chown root:root /media/ai-deep-monitor
-chmod 0755 /media/ai-deep-monitor
-install -m 0755 "${SCRIPT_DIR}/auto_mount.py" /opt/ai-deep-monitor-storage/auto_mount.py
-install -m 0644 "${SCRIPT_DIR}/locations.py" /opt/ai-deep-monitor-storage/locations.py
+mkdir -p /media /mnt /run/media /media/ai-deep-monitor-v2 /opt/ai-deep-monitor-v2-storage
+[[ ! -L /media/ai-deep-monitor-v2 ]] || { echo 'Racine de montage non sûre.' >&2; exit 1; }
+chown root:root /media/ai-deep-monitor-v2
+chmod 0755 /media/ai-deep-monitor-v2
+install -m 0755 "${SCRIPT_DIR}/auto_mount.py" /opt/ai-deep-monitor-v2-storage/auto_mount.py
+install -m 0644 "${SCRIPT_DIR}/locations.py" /opt/ai-deep-monitor-v2-storage/locations.py
 APP_UID="${AI_DEEP_STORAGE_UID:-1000}"
 APP_GID="${AI_DEEP_STORAGE_GID:-1000}"
 PYTHON_BIN="$(command -v python3)"
@@ -46,7 +46,7 @@ PYTHON_BIN="$(command -v python3)"
   exit 1
 }
 
-cat >/etc/systemd/system/ai-deep-monitor-storage.service <<EOF
+cat >/etc/systemd/system/ai-deep-monitor-v2-storage.service <<EOF
 [Unit]
 Description=AI Deep Monitor - montage automatique des disques de données
 After=local-fs.target
@@ -55,7 +55,7 @@ Before=docker.service
 [Service]
 Type=simple
 User=root
-ExecStart=${PYTHON_BIN} /opt/ai-deep-monitor-storage/auto_mount.py --uid ${APP_UID} --gid ${APP_GID} --install-dir "${INSTALL_ROOT}"
+ExecStart=${PYTHON_BIN} /opt/ai-deep-monitor-v2-storage/auto_mount.py --uid ${APP_UID} --gid ${APP_GID} --install-dir "${INSTALL_ROOT}"
 Restart=always
 RestartSec=5
 NoNewPrivileges=true
@@ -67,10 +67,10 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable ai-deep-monitor-storage.service
-systemctl restart ai-deep-monitor-storage.service
-systemctl is-active --quiet ai-deep-monitor-storage.service || {
-  journalctl -u ai-deep-monitor-storage.service -n 30 --no-pager >&2
+systemctl enable ai-deep-monitor-v2-storage.service
+systemctl restart ai-deep-monitor-v2-storage.service
+systemctl is-active --quiet ai-deep-monitor-v2-storage.service || {
+  journalctl -u ai-deep-monitor-v2-storage.service -n 30 --no-pager >&2
   exit 1
 }
 

@@ -3,7 +3,7 @@ services:
     # Preserve existing 8.0 volumes; new installs explicitly set MYSQL_IMAGE.
     image: "${MYSQL_IMAGE:-mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
-    container_name: ai-monitor-client-mysql
+    container_name: ai-monitor-client-v2-mysql
     restart: unless-stopped
     environment:
       MYSQL_ROOT_PASSWORD: "${MYSQL_ROOT_PASSWORD}"
@@ -26,9 +26,9 @@ services:
       start_period: 20s
 
   sandbox:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-api:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-latest}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
-    container_name: ai-monitor-client-sandbox
+    container_name: ai-monitor-client-v2-sandbox
     restart: unless-stopped
     user: "0:0"
     command: ["python", "/app/sandbox/worker.py"]
@@ -55,9 +55,9 @@ services:
       start_period: 3s
 
   api:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-api:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-latest}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
-    container_name: ai-monitor-client-api
+    container_name: ai-monitor-client-v2-api
     restart: unless-stopped
     # Une base fraiche peut encore redemarrer entre le premier controle et la
     # migration. La migration est donc repetee sur les erreurs transitoires.
@@ -106,7 +106,7 @@ services:
       GITHUB_REPOSITORY_NAME: "${GITHUB_REPOSITORY_NAME:-ai-deep-monitor}"
       UPDATE_CHECK_ENABLED: "${UPDATE_CHECK_ENABLED:-true}"
       UPDATE_CHECK_CHANNEL: "${UPDATE_CHECK_CHANNEL:-stable}"
-      UPDATE_CHECK_BRANCH: "${UPDATE_CHECK_BRANCH:-preprod}"
+      UPDATE_CHECK_BRANCH: "${UPDATE_CHECK_BRANCH:-develop-v2}"
       UPDATE_CHECK_USER: "${UPDATE_CHECK_USER:-}"
       UPDATE_CHECK_TOKEN: "${UPDATE_CHECK_TOKEN:-}"
       LLAMA_CPP_BASE_URL: "http://llama-cpp:8080"
@@ -152,9 +152,9 @@ services:
       start_period: 20s
 
   collector:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-api:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-latest}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
-    container_name: ai-monitor-client-collector
+    container_name: ai-monitor-client-v2-collector
     restart: unless-stopped
     command: ["python", "-m", "app.collector"]
     environment:
@@ -209,9 +209,9 @@ services:
       timeout: 5s
       retries: 4
       start_period: 20s
-    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-api:${APP_VERSION:-latest}
+    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-latest}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
-    container_name: ai-monitor-client-backup-scheduler
+    container_name: ai-monitor-client-v2-backup-scheduler
     volumes:
     - ${BACKUP_HOST_PATH:-./backups}:/backups:ro
     - client_backup_secrets:/app/backup-secrets
@@ -233,9 +233,9 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-api:${APP_VERSION:-latest}
+    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-latest}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
-    container_name: ai-monitor-client-discovery-worker
+    container_name: ai-monitor-client-v2-discovery-worker
     volumes:
     - client_backup_secrets:/app/backup-secrets
   notification-worker:
@@ -255,16 +255,16 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-api:${APP_VERSION:-latest}
+    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-latest}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
-    container_name: ai-monitor-client-notification-worker
+    container_name: ai-monitor-client-v2-notification-worker
     volumes:
     - client_backup_secrets:/app/backup-secrets
 
   llama-cpp:
     image: "${LLAMA_CPP_IMAGE:-ghcr.io/ggml-org/llama.cpp:server@sha256:fcca4dac388066ca93db561751e8caf5fc7d46d9df5f00a7422026db68468e31}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
-    container_name: ai-monitor-client-llama-cpp
+    container_name: ai-monitor-client-v2-llama-cpp
     restart: unless-stopped
     environment:
       NVIDIA_VISIBLE_DEVICES: "${NVIDIA_VISIBLE_DEVICES:-all}"
@@ -303,9 +303,9 @@ services:
       start_period: 30s
 
   frontend:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-frontend:${APP_VERSION:-latest}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-frontend:${APP_VERSION:-latest}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
-    container_name: ai-monitor-client-frontend
+    container_name: ai-monitor-client-v2-frontend
     restart: unless-stopped
     ports:
       - "${FRONTEND_PORT:-80}:80"

@@ -83,7 +83,7 @@ printf '%s' "$GHCR_TOKEN" | docker --config "$docker_config_dir" login ghcr.io -
 escaped_version="$(printf '%s' "$APP_VERSION" | sed 's/\./\\./g')"
 identity_regexp="^https://github\\.com/$TRUSTED_OWNER/$TRUSTED_REPOSITORY/\\.github/workflows/docker-images\\.yml@(refs/heads/main|refs/tags/$escaped_version)$"
 
-for image_name in ai-deep-monitor-api ai-deep-monitor-frontend; do
+for image_name in ai-deep-monitor-v2-api ai-deep-monitor-v2-frontend; do
   repository="ghcr.io/$TRUSTED_OWNER/$image_name"
   tagged_reference="$repository:$APP_VERSION"
   digest_reference="$(

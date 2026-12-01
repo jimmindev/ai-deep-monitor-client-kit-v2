@@ -30,7 +30,7 @@ grep -Fq -- '--skip-docker-login est reserve' "${INSTALL_DIR}/unsafe-login-bypas
   --skip-docker-login
 
 ! grep -q '^KIT_VERSION=' "${INSTALL_DIR}/.env"
-grep -Fxq 'APP_VERSION=v0.1.177' "${INSTALL_DIR}/.env"
+grep -Fxq 'APP_VERSION=v2.0.0' "${INSTALL_DIR}/.env"
 grep -Fxq 'MYSQL_IMAGE=mysql:8.4.13@sha256:a81d043930e51745522bd5c430961cf8286f0a23f0a9a2a6e0108f7ea71b0902' "${INSTALL_DIR}/.env"
 grep -Fxq 'DOCKER_PLATFORM=linux/amd64' "${INSTALL_DIR}/.env"
 grep -Fxq 'LLAMA_CPP_MODEL=Llama-3.2-3B-Instruct-Q4_K_M' "${INSTALL_DIR}/.env"
@@ -72,7 +72,7 @@ python3 "${INSTALL_DIR}/host_terminal_agent/agent.py" --help >/dev/null
 # Simule la release permanente avec un marqueur absent de l'installation,
 # puis verifie que l'ancien updater se remplace et synchronise tout le kit.
 fixture_parent="${CLIENT_KIT_RELEASE_DIR}/package"
-fixture_root="${fixture_parent}/ai-deep-monitor-client-kit"
+fixture_root="${fixture_parent}/ai-deep-monitor-client-kit-v2"
 mkdir -p "$fixture_root"
 for directory in deploy docs host_terminal_agent host_storage_agent scripts; do
   cp -a "${KIT_DIR}/${directory}" "$fixture_root/"
@@ -83,13 +83,13 @@ done
 printf '\nCLIENT_KIT_SELF_REFRESH_OK\n' >>"${fixture_root}/docs/installation.md"
 (
   cd "$fixture_parent"
-  tar -czf "${CLIENT_KIT_RELEASE_DIR}/ai-deep-monitor-client-kit.tar.gz" \
-    ai-deep-monitor-client-kit
+  tar -czf "${CLIENT_KIT_RELEASE_DIR}/ai-deep-monitor-client-kit-v2.tar.gz" \
+    ai-deep-monitor-client-kit-v2
 )
 (
   cd "$CLIENT_KIT_RELEASE_DIR"
-  checksum="$(sha256sum ai-deep-monitor-client-kit.tar.gz)"
-  printf '%s\r\n' "$checksum" >ai-deep-monitor-client-kit-SHA256.txt
+  checksum="$(sha256sum ai-deep-monitor-client-kit-v2.tar.gz)"
+  printf '%s\r\n' "$checksum" >ai-deep-monitor-client-kit-v2-SHA256.txt
 )
 printf 'ANCIEN_CLIENT_KIT\n' >"${INSTALL_DIR}/README_CLIENT.md"
 AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE="$CLIENT_KIT_RELEASE_DIR" \
@@ -100,8 +100,8 @@ AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE="$CLIENT_KIT_RELEASE_DIR" \
 grep -Fq 'CLIENT_KIT_SELF_REFRESH_OK' "${INSTALL_DIR}/README_CLIENT.md"
 grep -Fq 'stage_latest_client_kit' "${INSTALL_DIR}/update-client.sh"
 
-printf '%064d  ai-deep-monitor-client-kit.tar.gz\n' 0 \
-  >"${CLIENT_KIT_RELEASE_DIR}/ai-deep-monitor-client-kit-SHA256.txt"
+printf '%064d  ai-deep-monitor-client-kit-v2.tar.gz\n' 0 \
+  >"${CLIENT_KIT_RELEASE_DIR}/ai-deep-monitor-client-kit-v2-SHA256.txt"
 printf 'FICHIER_A_CONSERVER\n' >"${INSTALL_DIR}/README_CLIENT.md"
 if AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE="$CLIENT_KIT_RELEASE_DIR" \
   "${INSTALL_DIR}/update-client.sh" \

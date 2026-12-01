@@ -5,7 +5,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=client-common.sh
 source "${SCRIPT_DIR}/client-common.sh"
 
-INSTALL_DIR="${HOME}/ai-deep-monitor"
+INSTALL_DIR="${HOME}/ai-deep-monitor-v2"
 BACKUP_FILE=""
 NO_START=false
 ASSUME_YES=false

@@ -18,7 +18,7 @@ déjà enregistré sur les autres machines.
 Depuis le dossier du kit extrait, sur le client Linux :
 
 ```bash
-python3 scripts/repair_update_access.py --install-dir "$HOME/ai-deep-monitor"
+python3 scripts/repair_update_access.py --install-dir "$HOME/ai-deep-monitor-v2"
 ```
 
 Le jeton est saisi sans être affiché. `--username` permet de préciser le compte si

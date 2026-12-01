@@ -1,5 +1,5 @@
 param(
-  [string]$InstallDir = "C:\ai-deep-monitor",
+  [string]$InstallDir = "C:\ai-deep-monitor-v2",
   [string]$AppVersion = "",
   [switch]$SkipDockerLogin,
   [switch]$SkipBackup,
@@ -43,10 +43,10 @@ function Resolve-KitSource {
 function Get-LatestClientKitStage {
   $releaseBase = $env:AI_DEEP_MONITOR_CLIENT_KIT_RELEASE_BASE
   if (-not $releaseBase) {
-    $releaseBase = "https://github.com/jimmindev/ai-deep-monitor-client-kit/releases/download/latest"
+    $releaseBase = "https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/releases/download/latest"
   }
-  $archiveName = "ai-deep-monitor-client-kit.zip"
-  $checksumName = "ai-deep-monitor-client-kit-SHA256.txt"
+  $archiveName = "ai-deep-monitor-client-kit-v2.zip"
+  $checksumName = "ai-deep-monitor-client-kit-v2-SHA256.txt"
   $stageDir = Join-Path ([IO.Path]::GetTempPath()) ("ai-monitor-kit-refresh-" + [guid]::NewGuid().ToString("N"))
   $archivePath = Join-Path $stageDir $archiveName
   $checksumPath = Join-Path $stageDir $checksumName
@@ -80,7 +80,7 @@ function Get-LatestClientKitStage {
       $extractRoot = [IO.Path]::GetFullPath($extractPath).TrimEnd([IO.Path]::DirectorySeparatorChar) + [IO.Path]::DirectorySeparatorChar
       foreach ($entry in $archive.Entries) {
         $entryName = $entry.FullName.Replace("\", "/")
-        if ($entryName -ne "ai-deep-monitor-client-kit/" -and -not $entryName.StartsWith("ai-deep-monitor-client-kit/", [StringComparison]::Ordinal)) {
+        if ($entryName -ne "ai-deep-monitor-client-kit-v2/" -and -not $entryName.StartsWith("ai-deep-monitor-client-kit-v2/", [StringComparison]::Ordinal)) {
           throw "Chemin inattendu dans l'archive du Client Kit: $entryName"
         }
         $entryTarget = [IO.Path]::GetFullPath((Join-Path $extractPath $entryName))
@@ -97,7 +97,7 @@ function Get-LatestClientKitStage {
     }
 
     Expand-Archive -LiteralPath $archivePath -DestinationPath $extractPath -Force
-    $stageRoot = Join-Path $extractPath "ai-deep-monitor-client-kit"
+    $stageRoot = Join-Path $extractPath "ai-deep-monitor-client-kit-v2"
     $scriptPath = Join-Path $stageRoot "scripts\windows\update-client.ps1"
     if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
       throw "Le nouveau script de mise a jour Windows est absent de l'archive."
@@ -345,6 +345,9 @@ function Get-LatestStableTag {
 
 $composePath = Join-Path $InstallDir "docker-compose.release.yml"
 $envPath = Join-Path $InstallDir ".env"
+if ((Test-Path -LiteralPath $envPath) -and (Read-DotEnv -Path $envPath)["AI_DEEP_MONITOR_EDITION"] -ne "v2") {
+  throw "Ce dossier ne correspond pas au canal V2."
+}
 if (-not (Test-Path -LiteralPath $composePath)) {
   throw "Compose introuvable: $composePath. Lance d'abord install-client.ps1."
 }
@@ -483,11 +486,11 @@ if (-not $AppVersion) {
     Write-Host "Verification avec les identifiants GHCR configures dans .env."
   }
 
-  $frontendBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-frontend" -GithubUser $githubUser -GithubToken $plainToken
-  $apiBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-api" -GithubUser $githubUser -GithubToken $plainToken
+  $frontendBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-v2-frontend" -GithubUser $githubUser -GithubToken $plainToken
+  $apiBearer = Get-GhcrBearerToken -Owner $githubOwner -ImageName "ai-deep-monitor-v2-api" -GithubUser $githubUser -GithubToken $plainToken
 
-  $frontendTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-frontend" -BearerToken $frontendBearer
-  $apiTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-api" -BearerToken $apiBearer
+  $frontendTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-v2-frontend" -BearerToken $frontendBearer
+  $apiTags = Get-GhcrTags -Owner $githubOwner -ImageName "ai-deep-monitor-v2-api" -BearerToken $apiBearer
 
   $latestFrontend = Get-LatestStableTag -Tags $frontendTags
   $latestApi = Get-LatestStableTag -Tags $apiTags

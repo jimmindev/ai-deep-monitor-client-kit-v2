@@ -9,8 +9,8 @@ cat > "$workspace/bin/docker" <<'MOCK'
 printf '%s\n' "$*" >> "$UPDATE_ORDER_LOG"
 case "$*" in
   'info --format '* ) echo 'linux|amd64' ;;
-  'image inspect ghcr.io/jimmindev/ai-deep-monitor-api:'* ) printf 'ghcr.io/jimmindev/ai-deep-monitor-api@sha256:%064d\n' 0 ;;
-  'image inspect ghcr.io/jimmindev/ai-deep-monitor-frontend:'* ) printf 'ghcr.io/jimmindev/ai-deep-monitor-frontend@sha256:%064d\n' 0 ;;
+  'image inspect ghcr.io/jimmindev/ai-deep-monitor-v2-api:'* ) printf 'ghcr.io/jimmindev/ai-deep-monitor-v2-api@sha256:%064d\n' 0 ;;
+  'image inspect ghcr.io/jimmindev/ai-deep-monitor-v2-frontend:'* ) printf 'ghcr.io/jimmindev/ai-deep-monitor-v2-frontend@sha256:%064d\n' 0 ;;
   'inspect '* ) echo healthy ;;
   *'run --rm --no-deps api alembic upgrade head'* ) exit "$UPDATE_ORDER_MIGRATION_EXIT" ;;
 esac

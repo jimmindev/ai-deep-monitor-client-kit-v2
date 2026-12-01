@@ -13,7 +13,7 @@ except ImportError:
     from locations import Locations
 from pathlib import Path
 
-MOUNT_ROOT = Path("/media/ai-deep-monitor")
+MOUNT_ROOT = Path("/media/ai-deep-monitor-v2")
 SUPPORTED = {"ext2", "ext3", "ext4", "btrfs", "xfs", "vfat", "exfat", "ntfs", "ntfs3"}
 USER_MOUNT_OPTIONS = {"vfat", "exfat", "ntfs", "ntfs3"}
 UUID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{3,63}\Z")

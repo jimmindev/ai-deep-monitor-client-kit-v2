@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-SERVICE_NAME="ai-deep-monitor-host-terminal"
-INSTALL_DIR="/opt/ai-deep-monitor-host-terminal"
-STATE_DIR="/var/lib/ai-deep-monitor-host-terminal"
+SERVICE_NAME="ai-deep-monitor-v2-host-terminal"
+INSTALL_DIR="/opt/ai-deep-monitor-v2-host-terminal"
+STATE_DIR="/var/lib/ai-deep-monitor-v2-host-terminal"
 TIME_DIR="/var/lib/ai-deep-monitor-host-time"
 TIME_UNIT_PATH="/etc/systemd/system/ai-deep-monitor-host-time.service"
 UNIT_PATH="/etc/systemd/system/${SERVICE_NAME}.service"

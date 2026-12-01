@@ -57,7 +57,7 @@ def validate_access(username: str, token: str, owner: str) -> None:
     if scopes != {"read:packages"}:
         raise RepairError("Utilisez un jeton GitHub classic avec read:packages uniquement.")
     basic = base64.b64encode((username + ":" + token).encode("ascii")).decode("ascii")
-    for image in ("ai-deep-monitor-api", "ai-deep-monitor-frontend"):
+    for image in ("ai-deep-monitor-v2-api", "ai-deep-monitor-v2-frontend"):
         scope = urllib.parse.quote(f"repository:{owner}/{image}:pull", safe="")
         auth, _ = request_json("https://ghcr.io/token?service=ghcr.io&scope=" + scope, {"Authorization": "Basic " + basic})
         bearer = auth.get("token")

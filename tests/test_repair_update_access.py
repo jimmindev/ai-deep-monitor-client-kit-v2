@@ -118,8 +118,8 @@ class AccessRecoveryTests(unittest.TestCase):
         with patch.object(repair, "request_json", side_effect=response):
             repair.validate_access("reader", self.token, "example")
         self.assertEqual(len(calls), 5)
-        self.assertTrue(any("ai-deep-monitor-api/tags/list" in url for url, _ in calls))
-        self.assertTrue(any("ai-deep-monitor-frontend/tags/list" in url for url, _ in calls))
+        self.assertTrue(any("ai-deep-monitor-v2-api/tags/list" in url for url, _ in calls))
+        self.assertTrue(any("ai-deep-monitor-v2-frontend/tags/list" in url for url, _ in calls))
 
     def test_http_errors_do_not_expose_tokens_or_remote_response(self):
         error = urllib.error.HTTPError("https://ghcr.io/?token=" + self.token, 403, self.token, {}, io.BytesIO(self.token.encode()))

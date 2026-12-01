@@ -14,7 +14,7 @@ from pathlib import Path, PurePosixPath
 DENIED = {"/etc", "/proc", "/sys", "/dev", "/usr", "/bin", "/sbin", "/lib", "/lib64", "/run", "/var", "/boot", "/root", "/opt"}
 MOUNTS = Path("/mnt/ai-deep-monitor-locations")
 NETWORK_MOUNTS = Path("/mnt/ai-deep-monitor-network")
-STATE = Path("/var/lib/ai-deep-monitor-storage")
+STATE = Path("/var/lib/ai-deep-monitor-v2-storage")
 HOST_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}\Z")
 SHARE_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_. -]{0,127}\Z")
 

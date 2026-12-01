@@ -65,7 +65,7 @@ sudo bash ./host_terminal_agent/install_linux_service.sh mon_utilisateur
 ```
 
 Le programme et sa politique sont copiés dans
-`/opt/ai-deep-monitor-host-terminal/`, détenus par `root` et en lecture seule pour
+`/opt/ai-deep-monitor-v2-host-terminal/`, détenus par `root` et en lecture seule pour
 l'agent. Le service n'a aucune capacité Linux et ne peut pas élever ses privilèges.
 Pour effectuer la maintenance, il appartient au groupe du socket Docker et peut
 écrire uniquement dans son état, la file signée `host_terminal_jobs/` et le
@@ -75,8 +75,8 @@ installé en lecture seule dans `/opt`.
 État et journaux :
 
 ```bash
-systemctl status ai-deep-monitor-host-terminal.service
-journalctl -u ai-deep-monitor-host-terminal.service
+systemctl status ai-deep-monitor-v2-host-terminal.service
+journalctl -u ai-deep-monitor-v2-host-terminal.service
 ```
 
 Pour désinstaller le service sans supprimer la file ni sa clé :
