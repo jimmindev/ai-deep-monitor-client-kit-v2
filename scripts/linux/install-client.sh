@@ -359,6 +359,7 @@ fi
 
 log "Telechargement des images Docker..."
 compose_runtime_pull "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"
+AI_MONITOR_COSIGN_DOCKER_SUDO="$(( ${#DOCKER_CMD[@]} > 1 ))" \
 GHCR_USER="$(read_env_value "$ENV_FILE" UPDATE_CHECK_USER)" \
 GHCR_TOKEN="$(read_env_value "$ENV_FILE" UPDATE_CHECK_TOKEN)" \
   "${INSTALL_DIR}/verify-images.sh" "$GITHUB_OWNER" "$APP_VERSION" ||
