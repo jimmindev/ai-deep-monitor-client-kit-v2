@@ -30,6 +30,19 @@ command -v docker >/dev/null 2>&1 || {
   exit 1
 }
 
+docker_daemon() {
+  if [ "${AI_MONITOR_COSIGN_DOCKER_SUDO:-0}" = 1 ]; then
+    sudo docker "$@"
+  else
+    docker "$@"
+  fi
+}
+
+docker_daemon info >/dev/null || {
+  echo "Impossible d'acceder au moteur Docker pour verifier les signatures." >&2
+  exit 1
+}
+
 command -v python3 >/dev/null 2>&1 || {
   echo "Python 3 est requis pour lire la politique de signature." >&2
   exit 1
@@ -87,7 +100,7 @@ for image_name in ai-deep-monitor-v2-api ai-deep-monitor-v2-frontend; do
   repository="ghcr.io/$TRUSTED_OWNER/$image_name"
   tagged_reference="$repository:$APP_VERSION"
   digest_reference="$(
-    docker image inspect "$tagged_reference" --format '{{range .RepoDigests}}{{println .}}{{end}}' |
+    docker_daemon image inspect "$tagged_reference" --format '{{range .RepoDigests}}{{println .}}{{end}}' |
       grep -F -m 1 "$repository@sha256:" || true
   )"
   if [ -z "$digest_reference" ]; then
@@ -96,7 +109,7 @@ for image_name in ai-deep-monitor-v2-api ai-deep-monitor-v2-frontend; do
   fi
   echo "Verification de la signature: $digest_reference"
   if [ "$local_signer_required" = true ]; then
-    docker run --rm \
+    docker_daemon run --rm \
       --user "$cosign_user" \
       --env HOME=/tmp \
       --tmpfs /tmp:rw,nosuid,nodev,size=32m \
@@ -107,7 +120,7 @@ for image_name in ai-deep-monitor-v2-api ai-deep-monitor-v2-frontend; do
       --certificate-oidc-issuer "$local_issuer" \
       "$digest_reference"
   else
-    docker run --rm \
+    docker_daemon run --rm \
       --user "$cosign_user" \
       --env HOME=/tmp \
       --tmpfs /tmp:rw,nosuid,nodev,size=32m \

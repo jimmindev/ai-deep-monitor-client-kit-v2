@@ -296,7 +296,8 @@ project_name="$(project_name_from_dir "$INSTALL_DIR")"
 configure_llama_cpp_runtime "$ENV_FILE" "$LLAMA_PROFILE" "$REQUIRE_GPU" "$REDETECT_LLAMA_RUNTIME"
 compose_runtime_exec "$project_name" "$COMPOSE_FILE" "$ENV_FILE" config --quiet
 compose_runtime_pull "$project_name" "$COMPOSE_FILE" "$ENV_FILE"
-if ! GHCR_USER="$(read_env_value "$ENV_FILE" UPDATE_CHECK_USER)" \
+if ! AI_MONITOR_COSIGN_DOCKER_SUDO="$(( ${#DOCKER_CMD[@]} > 1 ))" \
+   GHCR_USER="$(read_env_value "$ENV_FILE" UPDATE_CHECK_USER)" \
      GHCR_TOKEN="$(read_env_value "$ENV_FILE" UPDATE_CHECK_TOKEN)" \
      "${INSTALL_DIR}/verify-images.sh" "$owner" "$APP_VERSION"; then
   cp -f "${ENV_FILE}.before-${APP_VERSION}.bak" "$ENV_FILE"
