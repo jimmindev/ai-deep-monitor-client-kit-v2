@@ -212,7 +212,14 @@ function Protect-AiMonitorSensitiveFile {
     )
     $acl.AddAccessRule($rule) | Out-Null
   }
-  Set-Acl -LiteralPath $Path -AclObject $acl
+  # Persist the access rules directly. Set-Acl can request the audit ACL,
+  # which requires SeSecurityPrivilege and is unrelated to these rules.
+  $file = [IO.FileInfo]::new($Path)
+  if ($PSVersionTable.PSEdition -eq "Desktop") {
+    $file.SetAccessControl($acl)
+  } else {
+    [IO.FileSystemAclExtensions]::SetAccessControl($file, $acl)
+  }
 }
 
 function Assert-AiMonitorGhcrPrivateImagesAccess {
