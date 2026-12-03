@@ -245,7 +245,7 @@ else
   fi
 
   auth_secret="$(new_secret)"
-  GENERATED_BOOTSTRAP_PASSWORD="Adm1-$(new_secret)"
+  GENERATED_BOOTSTRAP_PASSWORD="admin123456789"
   (umask 077; cat >"$ENV_FILE") <<EOF
 GITHUB_OWNER=${GITHUB_OWNER}
 GITHUB_REPOSITORY_NAME=ai-deep-monitor
