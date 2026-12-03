@@ -343,12 +343,34 @@ read_env_value() {
   ' "$file"
 }
 
+protect_env_file() {
+  local file="$1"
+  [[ ! -L "$file" && -f "$file" && -O "$file" ]] || return 1
+  chmod 600 -- "$file" && [[ "$(stat -c '%a' -- "$file")" == 600 ]]
+}
+
+check_env_file_permissions() (
+  local file="$1"
+  local probe
+  [[ ! -L "$file" ]] || die "Le fichier .env ne doit pas etre un lien symbolique."
+  probe="$(mktemp -- "${file}.permissions.XXXXXX")" ||
+    die "Impossible d'ecrire dans le dossier d'installation. Verifiez son proprietaire et ses permissions."
+  trap 'rm -f -- "$probe"' EXIT
+  protect_env_file "$probe" ||
+    die "Le dossier d'installation doit accepter des permissions Linux 600. Utilisez un systeme de fichiers Linux local."
+  if [[ -e "$file" ]]; then
+    protect_env_file "$file" ||
+      die "Impossible de proteger .env. Relancez avec le compte proprietaire du fichier."
+  fi
+)
+
 write_env_value() {
   local file="$1"
   local key="$2"
   local value="$3"
   local tmp
-  tmp="$(mktemp)"
+  tmp="$(mktemp -- "${file}.tmp.XXXXXX")" || return 1
+  protect_env_file "$tmp" || { rm -f -- "$tmp"; return 1; }
   awk -v wanted="$key" -v replacement="$value" '
     BEGIN { found = 0 }
     {
@@ -367,7 +389,6 @@ write_env_value() {
     }
   ' "$file" >"$tmp"
   mv "$tmp" "$file"
-  chmod 600 "$file"
 }
 
 remove_env_value() {
@@ -375,7 +396,8 @@ remove_env_value() {
   local key="$2"
   local tmp
   [[ -f "$file" ]] || return 0
-  tmp="$(mktemp)"
+  tmp="$(mktemp -- "${file}.tmp.XXXXXX")" || return 1
+  protect_env_file "$tmp" || { rm -f -- "$tmp"; return 1; }
   awk -v unwanted="$key" '
     index($0, unwanted "=") != 1 { print }
   ' "$file" >"$tmp"

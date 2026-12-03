@@ -181,6 +181,7 @@ ENV_FILE="${INSTALL_DIR}/.env"
 if [[ -f "$ENV_FILE" && "$(read_env_value "$ENV_FILE" AI_DEEP_MONITOR_EDITION)" != v2 ]]; then
   die "Ce dossier ne correspond pas au canal V2."
 fi
+check_env_file_permissions "$ENV_FILE"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.release.yml"
 [[ -f "$ENV_FILE" ]] || die "Installation introuvable: ${ENV_FILE}"
 [[ -f "$COMPOSE_FILE" ]] || die "Installation introuvable: ${COMPOSE_FILE}"

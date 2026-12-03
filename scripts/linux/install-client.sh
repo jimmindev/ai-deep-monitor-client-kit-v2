@@ -124,6 +124,7 @@ ENV_FILE="${INSTALL_DIR}/.env"
 if [[ -f "$ENV_FILE" && "$(read_env_value "$ENV_FILE" AI_DEEP_MONITOR_EDITION)" != v2 ]]; then
   die "Ce dossier contient une installation hors canal V2. Choisissez un dossier V2 distinct."
 fi
+check_env_file_permissions "$ENV_FILE"
 COMPOSE_FILE="${INSTALL_DIR}/docker-compose.release.yml"
 PROJECT_NAME="$(project_name_from_dir "$INSTALL_DIR")"
 
@@ -245,7 +246,7 @@ else
 
   auth_secret="$(new_secret)"
   GENERATED_BOOTSTRAP_PASSWORD="Adm1-$(new_secret)"
-  cat >"$ENV_FILE" <<EOF
+  (umask 077; cat >"$ENV_FILE") <<EOF
 GITHUB_OWNER=${GITHUB_OWNER}
 GITHUB_REPOSITORY_NAME=ai-deep-monitor
 APP_VERSION=${APP_VERSION}
@@ -298,7 +299,7 @@ CORS_ORIGINS=${CORS_ORIGINS}
 FRONTEND_PORT=${FRONTEND_PORT}
 API_PORT=${API_PORT}
 EOF
-  chmod 600 "$ENV_FILE"
+  protect_env_file "$ENV_FILE" || die "Impossible de proteger .env."
   log "Configuration creee dans ${ENV_FILE}."
 fi
 
