@@ -114,8 +114,12 @@ function Get-AiMonitorCudaBaseImages {
 function Test-AiMonitorLlamaGpuImage {
   param([Parameter(Mandatory = $true)][string]$Image)
   Write-Host "Verification du GPU depuis le conteneur llama.cpp..."
+  # Docker reports pull progress on stderr, even when the probe succeeds.
+  $ErrorActionPreference = "Continue"
+  $PSNativeCommandUseErrorActionPreference = $false
   $output = & docker run --rm --gpus all $Image --list-devices 2>&1
-  if ($LASTEXITCODE -ne 0) {
+  $exitCode = $LASTEXITCODE
+  if ($exitCode -ne 0) {
     $output | Write-Warning
     return $false
   }

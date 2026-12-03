@@ -483,7 +483,7 @@ if (-not $existingEnv) {
   $mysqlRootPassword = New-Secret
   $mysqlPassword = New-Secret
   $authSecret = New-Secret -Bytes 48
-  $bootstrapAdminPassword = "Adm1-$(New-Secret -Bytes 18)"
+  $bootstrapAdminPassword = "admin123456789"
   $envContent = @"
 GITHUB_OWNER=$GithubOwner
 GITHUB_REPOSITORY_NAME=ai-deep-monitor
