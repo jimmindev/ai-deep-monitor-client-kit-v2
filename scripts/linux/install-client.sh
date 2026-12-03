@@ -284,6 +284,7 @@ MYSQL_PASSWORD=$(new_secret)
 AUTH_SECRET_KEY=${auth_secret}
 AUTH_BOOTSTRAP_USERNAME=admin
 AUTH_BOOTSTRAP_PASSWORD=${GENERATED_BOOTSTRAP_PASSWORD}
+AUTH_BOOTSTRAP_DISPLAY_PENDING=true
 AUTH_ACCESS_TOKEN_MINUTES=15
 AUTH_REFRESH_TOKEN_DAYS=7
 AUTH_MAX_FAILED_ATTEMPTS=5
@@ -316,6 +317,10 @@ if [[ "$AUTH_CONFIG_CHANGED" == "true" && "$existing_env" == "true" ]]; then
 fi
 if [[ "$LLAMA_CPP_CONFIG_CHANGED" == "true" && "$existing_env" == "true" ]]; then
   log "Configuration migree vers le runtime llama.cpp adaptatif; les donnees applicatives sont conservees."
+fi
+
+if [[ "$(read_env_value "$ENV_FILE" AUTH_BOOTSTRAP_DISPLAY_PENDING)" == true ]]; then
+  GENERATED_BOOTSTRAP_PASSWORD="$(read_env_value "$ENV_FILE" AUTH_BOOTSTRAP_PASSWORD)"
 fi
 
 if [[ "$NO_START" == "true" ]]; then
@@ -370,6 +375,12 @@ fi
 
 log "Installation terminee."
 print_bootstrap_credentials
+if [[ -n "$GENERATED_BOOTSTRAP_PASSWORD" ]]; then
+  remove_env_value "$ENV_FILE" AUTH_BOOTSTRAP_DISPLAY_PENDING
+else
+  log "Configuration existante conservee. Pour une installation initiale reprise, consultez AUTH_BOOTSTRAP_PASSWORD dans ${ENV_FILE}."
+  log "Si le mot de passe du compte a deja ete change, utilisez le mot de passe actuel."
+fi
 printf 'Frontend  : http://localhost'
 [[ "$FRONTEND_PORT" == "80" ]] || printf ':%s' "$FRONTEND_PORT"
 printf '\nAPI health: http://localhost:%s/health\n' "$API_PORT"

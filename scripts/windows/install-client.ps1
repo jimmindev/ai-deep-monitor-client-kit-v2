@@ -522,6 +522,7 @@ MYSQL_PASSWORD=$mysqlPassword
 AUTH_SECRET_KEY=$authSecret
 AUTH_BOOTSTRAP_USERNAME=admin
 AUTH_BOOTSTRAP_PASSWORD=$bootstrapAdminPassword
+AUTH_BOOTSTRAP_DISPLAY_PENDING=true
 AUTH_ACCESS_TOKEN_MINUTES=15
 AUTH_REFRESH_TOKEN_DAYS=7
 AUTH_MAX_FAILED_ATTEMPTS=5
@@ -582,6 +583,11 @@ if ($authRepair.Changed -and $existingEnv) {
 }
 if ($llamaCppConfigChanged -and $existingEnv) {
   Write-Host "Configuration migree vers le runtime llama.cpp adaptatif; les donnees applicatives sont conservees."
+}
+
+$bootstrapConfig = Read-DotEnv -Path $envTarget
+if ($bootstrapConfig["AUTH_BOOTSTRAP_DISPLAY_PENDING"] -eq "true") {
+  $bootstrapAdminPassword = $bootstrapConfig["AUTH_BOOTSTRAP_PASSWORD"]
 }
 
 if ($NoStart) {
@@ -667,5 +673,9 @@ if ($bootstrapAdminPassword) {
   Write-Host "Compte initial, utilise uniquement si aucun administrateur n'existe deja:"
   Write-Host "Utilisateur: admin"
   Write-Host "Mot de passe: $bootstrapAdminPassword"
+  Remove-DotEnvValue -Path $envTarget -Key "AUTH_BOOTSTRAP_DISPLAY_PENDING"
   Write-Host "Un compte existant conserve son mot de passe actuel."
+} else {
+  Write-Host "Configuration existante conservee. Pour une installation initiale reprise, consultez AUTH_BOOTSTRAP_PASSWORD dans $envTarget."
+  Write-Host "Si le mot de passe du compte a deja ete change, utilisez le mot de passe actuel."
 }
