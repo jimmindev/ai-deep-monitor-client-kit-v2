@@ -192,13 +192,19 @@ function Set-AiMonitorLlamaGpuProfile {
 }
 
 function Protect-AiMonitorSensitiveFile {
-  param([Parameter(Mandatory = $true)][string]$Path)
-  if (-not (Test-Path -LiteralPath $Path -PathType Leaf)) { return }
+  param([Parameter(Mandatory = $true)][string]$Path, [switch]$Directory)
+  if (-not (Test-Path -LiteralPath $Path)) { return }
+  $item = Get-Item -LiteralPath $Path -Force
+  if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint -or $item.PSIsContainer -ne [bool]$Directory) {
+    throw "Chemin non valide pour la protection des permissions: $Path"
+  }
 
-  $acl = [Security.AccessControl.FileSecurity]::new()
+  $acl = if ($Directory) { [Security.AccessControl.DirectorySecurity]::new() } else { [Security.AccessControl.FileSecurity]::new() }
   $acl.SetAccessRuleProtection($true, $false)
   $allow = [Security.AccessControl.AccessControlType]::Allow
-  $inheritance = [Security.AccessControl.InheritanceFlags]::None
+  $inheritance = if ($Directory) {
+    [Security.AccessControl.InheritanceFlags]::ContainerInherit -bor [Security.AccessControl.InheritanceFlags]::ObjectInherit
+  } else { [Security.AccessControl.InheritanceFlags]::None }
   $propagation = [Security.AccessControl.PropagationFlags]::None
   $fullControl = [Security.AccessControl.FileSystemRights]::FullControl
   $identities = @(
@@ -218,11 +224,10 @@ function Protect-AiMonitorSensitiveFile {
   }
   # Persist the access rules directly. Set-Acl can request the audit ACL,
   # which requires SeSecurityPrivilege and is unrelated to these rules.
-  $file = [IO.FileInfo]::new($Path)
   if ($PSVersionTable.PSEdition -eq "Desktop") {
-    $file.SetAccessControl($acl)
+    $item.SetAccessControl($acl)
   } else {
-    [IO.FileSystemAclExtensions]::SetAccessControl($file, $acl)
+    [IO.FileSystemAclExtensions]::SetAccessControl($item, $acl)
   }
 }
 
