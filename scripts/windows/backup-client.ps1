@@ -61,18 +61,15 @@ $legacyDestinations = @(
 if ($DestinationDir -and $DestinationDir.TrimEnd('\') -in $legacyDestinations) {
   $DestinationDir = ""
 }
+$savedDestination = Join-Path $InstallDir "maintenance-backup-destination.txt"
+if (-not $DestinationDir -and (Test-Path -LiteralPath $savedDestination -PathType Leaf)) {
+  $DestinationDir = (Get-Content -LiteralPath $savedDestination -Raw -Encoding UTF8).Trim()
+}
 if (-not $DestinationDir) { $DestinationDir = $envValues["MAINTENANCE_BACKUP_UNC"] }
-$localBackup = -not $DestinationDir
-if ($localBackup) {
-  $DestinationDir = Join-Path $env:LOCALAPPDATA "AI-Deep-Monitor-V2-Backups"
-} elseif (-not $DestinationDir.StartsWith("\\")) {
-  throw "Le chemin de sauvegarde reseau doit commencer par \\serveur\partage."
+if (-not $DestinationDir -or -not $DestinationDir.StartsWith("\\")) {
+  throw "Configurez le partage reseau de maintenance dans Configuration > Sauvegardes ou indiquez MAINTENANCE_BACKUP_UNC dans .env."
 }
 $destination = New-Item -ItemType Directory -Force -Path $DestinationDir
-if ($localBackup) {
-  Protect-AiMonitorSensitiveFile -Path $destination.FullName -Directory
-  Write-Host "Sauvegarde de maintenance dans le dossier local protege: $($destination.FullName)"
-}
 $version = $envValues["APP_VERSION"]
 if (-not $version) { $version = "unknown" }
 
