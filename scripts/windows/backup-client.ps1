@@ -132,8 +132,9 @@ try {
     )) {
       $target = Join-Path $stagingDir $entry.Target
       New-Item -ItemType Directory -Force -Path $target | Out-Null
-      & docker cp "${apiContainer}:$($entry.Source)" $target 2>$null
-      if ($LASTEXITCODE -eq 0) { $includedPaths += $entry.Target }
+      & docker cp "${apiContainer}:$($entry.Source)" $target
+      if ($LASTEXITCODE -ne 0) { throw "Echec de la copie des donnees V2: $($entry.Target)." }
+      $includedPaths += $entry.Target
     }
   } else {
     Write-Warning "Conteneur API absent: seul MySQL sera sauvegarde."
