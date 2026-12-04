@@ -17,7 +17,7 @@ import subprocess
 import tempfile
 import threading
 import time
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -894,6 +894,60 @@ def run_limited(
     }
 
 
+
+def maintenance_backup_destination(install_dir: Path, action: str, destination: str, host_family: str) -> dict:
+    settings = install_dir / "maintenance-backup-destination.txt"
+    env_key = "MAINTENANCE_BACKUP_UNC" if host_family == "windows" else "MAINTENANCE_BACKUP_PATH"
+    if action == "read":
+        current = settings.read_text(encoding="utf-8").strip() if settings.is_file() else read_env_value(install_dir / ".env", env_key)
+        return {"ok": True, "destination": current}
+
+    if host_family == "windows":
+        # Only ordinary UNC paths are accepted. Device paths and traversal are excluded.
+        if not destination.startswith("\\\\") or "/" in destination:
+            return {"ok": False, "reason": "invalid_path"}
+        parts = destination[2:].rstrip("\\").split("\\")
+        if len(parts) < 2 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]*", parts[0]) or any(
+            not part or part in {".", ".."} or part.endswith((".", " "))
+            or any(ord(char) < 32 or char in ':*?"<>|' for char in part) for part in parts
+        ):
+            return {"ok": False, "reason": "invalid_path"}
+        destination = "\\\\" + "\\".join(parts)
+    else:
+        path = PurePosixPath(destination)
+        if not path.is_absolute() or ".." in path.parts or any(ord(char) < 32 for char in destination):
+            return {"ok": False, "reason": "invalid_path"}
+        findmnt = shutil.which("findmnt", path=trusted_search_path())
+        if not findmnt:
+            return {"ok": False, "reason": "share_not_mounted"}
+        try:
+            mount = subprocess.run(
+                [findmnt, "--first-only", "--noheadings", "--output", "FSTYPE", "--target", destination],
+                capture_output=True, text=True, timeout=5, check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            return {"ok": False, "reason": "share_not_mounted"}
+        if mount.returncode or mount.stdout.strip() not in {"cifs", "nfs", "nfs4"}:
+            return {"ok": False, "reason": "share_not_mounted"}
+    try:
+        # Exclusive creation verifies write permission as the account running the agent.
+        with tempfile.NamedTemporaryFile(prefix=".aidm-backup-test-", dir=destination) as probe:
+            probe.write(b"AI-Deep Monitor")
+            probe.flush()
+        if action == "save":
+            fd, name = tempfile.mkstemp(prefix=".maintenance-backup-", dir=install_dir)
+            pending = Path(name)
+            try:
+                with os.fdopen(fd, "w", encoding="utf-8") as file:
+                    file.write(destination + "\n")
+                pending.replace(settings)
+            finally:
+                pending.unlink(missing_ok=True)
+    except OSError:
+        return {"ok": False, "reason": "write_failed"}
+    return {"ok": True, "destination": destination}
+
+
 def read_env_value(path: Path, key: str) -> str:
     try:
         for line in path.read_text(encoding="utf-8-sig").splitlines():
@@ -1161,6 +1215,7 @@ class HostAgent:
             "platform": platform_label(self.host_family),
             "shells": self.shells,
             "privileged": is_privileged(),
+            "maintenance_backup_supported": self.host_family in {"windows", "linux", "jetson"},
             "time_status_supported": self.host_family in {"linux", "jetson"},
             "time_config_supported": self.host_family in {"linux", "jetson"} and time_helper_ready(),
             "update_supported": update["supported"],
@@ -1281,6 +1336,14 @@ class HostAgent:
                 return self.write_job_response(job_path, job_id, read_host_time(), started)
             if isinstance(operation, dict) and operation.get("kind") == "configure_time":
                 response = configure_host_time(str(operation.get("timezone") or ""), str(operation.get("ntp_server") or ""))
+                return self.write_job_response(job_path, job_id, response, started)
+            if isinstance(operation, dict) and operation.get("kind") == "maintenance_backup":
+                action = operation.get("action")
+                if self.host_family not in {"windows", "linux", "jetson"} or action not in {"read", "test", "save"}:
+                    raise ValueError("Unsupported backup operation")
+                response = maintenance_backup_destination(
+                    self.install_dir, action, str(operation.get("destination") or ""), self.host_family
+                )
                 return self.write_job_response(job_path, job_id, response, started)
             command = str(payload.get("command") or "")
             if not command.strip():

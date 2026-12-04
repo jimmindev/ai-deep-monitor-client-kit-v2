@@ -39,6 +39,11 @@ if [[ "$DESTINATION_DIR" == "${INSTALL_DIR}/.host-agent-state/update-backups" ||
   DESTINATION_DIR=""
 fi
 
+if [[ -z "$DESTINATION_DIR" && -f "${INSTALL_DIR}/maintenance-backup-destination.txt" ]]; then
+  DESTINATION_DIR="$(cat -- "${INSTALL_DIR}/maintenance-backup-destination.txt")"
+  [[ -n "$DESTINATION_DIR" ]] || die "Le chemin de sauvegarde de maintenance enregistre est vide."
+  explicit_destination=true
+fi
 if [[ -z "$DESTINATION_DIR" ]]; then
   DESTINATION_DIR="$(read_env_value "$ENV_FILE" MAINTENANCE_BACKUP_PATH)"
 fi
