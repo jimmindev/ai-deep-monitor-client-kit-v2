@@ -64,12 +64,13 @@ if ($DestinationDir -and $DestinationDir.TrimEnd('\') -in $legacyDestinations) {
 $savedDestination = Join-Path $InstallDir "maintenance-backup-destination.txt"
 if (-not $DestinationDir -and (Test-Path -LiteralPath $savedDestination -PathType Leaf)) {
   $DestinationDir = (Get-Content -LiteralPath $savedDestination -Raw -Encoding UTF8).Trim()
+  if (-not $DestinationDir) { throw "Le chemin de sauvegarde enregistre est vide." }
 }
 if (-not $DestinationDir) { $DestinationDir = $envValues["MAINTENANCE_BACKUP_UNC"] }
-if (-not $DestinationDir -or -not $DestinationDir.StartsWith("\\")) {
+$useDockerVolume = -not $DestinationDir
+if (-not $useDockerVolume -and -not $DestinationDir.StartsWith("\\")) {
   throw "Configurez le partage reseau de maintenance dans Configuration > Sauvegardes ou indiquez MAINTENANCE_BACKUP_UNC dans .env."
 }
-$destination = New-Item -ItemType Directory -Force -Path $DestinationDir
 $version = $envValues["APP_VERSION"]
 if (-not $version) { $version = "unknown" }
 
@@ -82,11 +83,33 @@ if (-not $mysqlContainer) { throw "Conteneur MySQL introuvable." }
 Wait-ForHealthyContainer -ContainerId $mysqlContainer
 
 $timestamp = Get-Date -Format "yyyyMMdd-HHmmss-fff"
-$stagingDir = Join-Path $destination.FullName ".ai-monitor-backup-staging-$timestamp-$PID"
-$archivePath = Join-Path $destination.FullName "ai-deep-monitor_v2-$version-$timestamp.zip"
-New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
+$archiveName = "ai-deep-monitor_v2-$version-$timestamp.zip"
+$privateRoot = $null
+$stagingDir = $null
+$archivePath = $null
 
 try {
+  if ($useDockerVolume) {
+    $labels = & docker inspect --format '{{json .Config.Labels}}' $mysqlContainer
+    if ($LASTEXITCODE -ne 0) { throw "Etiquettes Docker de maintenance introuvables." }
+    $project = ($labels | ConvertFrom-Json).'com.docker.compose.project'
+    if ($LASTEXITCODE -ne 0 -or $project -notmatch '^[a-z0-9][a-z0-9_-]*$') {
+      throw "Projet Docker de maintenance introuvable."
+    }
+    $volumeName = "${project}_maintenance_backups"
+    $mysqlImage = & docker inspect --format '{{.Image}}' $mysqlContainer
+    if ($LASTEXITCODE -ne 0 -or $mysqlImage -notmatch '^sha256:[a-f0-9]{64}$') {
+      throw "Image locale de maintenance introuvable."
+    }
+    $privateRoot = Join-Path ([IO.Path]::GetTempPath()) ("aidm-v2-backup-" + [guid]::NewGuid().ToString("N"))
+    New-Item -ItemType Directory -Path $privateRoot | Out-Null
+    Protect-AiMonitorSensitiveFile -Path $privateRoot -Directory
+    $DestinationDir = $privateRoot
+  }
+  $destination = New-Item -ItemType Directory -Force -Path $DestinationDir
+  $stagingDir = Join-Path $destination.FullName ".ai-monitor-backup-staging-$timestamp-$PID"
+  $archivePath = Join-Path $destination.FullName $archiveName
+  New-Item -ItemType Directory -Path $stagingDir | Out-Null
   Write-Host "Sauvegarde MySQL..."
   $containerDump = "/tmp/ai-monitor-$timestamp.sql"
   $dumpCommand = 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --routines --triggers --events --hex-blob --default-character-set=utf8mb4 "$MYSQL_DATABASE" > "' + $containerDump + '"'
@@ -131,12 +154,24 @@ try {
   $manifest | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $stagingDir "manifest.json") -Encoding UTF8
 
   Compress-Archive -Path (Join-Path $stagingDir "*") -DestinationPath $archivePath -CompressionLevel Fastest
+  $backupLocation = $archivePath
+  if ($useDockerVolume) {
+    $archiveHash = (Get-FileHash -Algorithm SHA256 -LiteralPath $archivePath).Hash.ToLowerInvariant()
+    $copyArchive = 'set -eu; umask 077; pending="/backups/$1.partial"; trap ''rm -f -- "$pending"'' EXIT; cp /source.zip "$pending"; printf "%s  %s\n" "$2" "$pending" | sha256sum -c -; mv "$pending" "/backups/$1"'
+    ($copyArchive + '; exit 0 #') | docker run --rm -i --network none --mount "type=volume,source=$volumeName,target=/backups" --mount "type=bind,source=$archivePath,target=/source.zip,readonly" --entrypoint sh $mysqlImage -s -- $archiveName $archiveHash
+    if ($LASTEXITCODE -ne 0) { throw "Echec de la sauvegarde dans le volume Docker de maintenance." }
+    $backupLocation = "docker-volume://$volumeName/$archiveName"
+  }
   Write-Host ""
-  Write-Host "Sauvegarde terminee: $archivePath"
+  Write-Host "Sauvegarde terminee: $backupLocation"
   Write-Host "Le cache du modele llama.cpp n'est pas inclus et sera retelcharge si necessaire."
   Write-Host "Les anciennes archives de sauvegarde ne sont pas imbriquees dans cette sauvegarde."
 } finally {
-  if (Test-Path -LiteralPath $stagingDir) {
+  if ($stagingDir -and (Test-Path -LiteralPath $stagingDir)) {
     Remove-Item -LiteralPath $stagingDir -Recurse -Force
+  }
+  if ($privateRoot) {
+    if ($archivePath -and (Test-Path -LiteralPath $archivePath)) { Remove-Item -LiteralPath $archivePath -Force }
+    Remove-Item -LiteralPath $privateRoot -Force
   }
 }
