@@ -26,7 +26,7 @@ services:
       start_period: 20s
 
   sandbox:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.0}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.2}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
     container_name: ai-monitor-client-v2-sandbox
     restart: unless-stopped
@@ -55,7 +55,7 @@ services:
       start_period: 3s
 
   api:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.0}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.2}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
     container_name: ai-monitor-client-v2-api
     restart: unless-stopped
@@ -100,7 +100,7 @@ services:
       DB_INIT_RETRY_DELAY: "2"
       CORS_ORIGINS: "${CORS_ORIGINS}"
       PYTHONPATH: /app
-      APP_VERSION: "${APP_VERSION:-v2.0.0}"
+      APP_VERSION: "${APP_VERSION:-v2.0.2}"
       APP_CHANNEL: "${APP_CHANNEL:-stable}"
       GITHUB_OWNER: "${GITHUB_OWNER:-jimmindev}"
       GITHUB_REPOSITORY_NAME: "${GITHUB_REPOSITORY_NAME:-ai-deep-monitor}"
@@ -157,7 +157,7 @@ services:
       start_period: 20s
 
   collector:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.0}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.2}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
     container_name: ai-monitor-client-v2-collector
     restart: unless-stopped
@@ -214,7 +214,7 @@ services:
       timeout: 5s
       retries: 4
       start_period: 20s
-    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.0}
+    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.2}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
     container_name: ai-monitor-client-v2-backup-scheduler
     volumes:
@@ -238,7 +238,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.0}
+    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.2}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
     container_name: ai-monitor-client-v2-discovery-worker
     volumes:
@@ -260,7 +260,7 @@ services:
     depends_on:
       api:
         condition: service_healthy
-    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.0}
+    image: ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-api:${APP_VERSION:-v2.0.2}
     platform: ${DOCKER_PLATFORM:-linux/amd64}
     container_name: ai-monitor-client-v2-notification-worker
     volumes:
@@ -321,7 +321,7 @@ services:
       start_period: 30s
 
   frontend:
-    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-frontend:${APP_VERSION:-v2.0.0}"
+    image: "ghcr.io/${GITHUB_OWNER:-jimmindev}/ai-deep-monitor-v2-frontend:${APP_VERSION:-v2.0.2}"
     platform: "${DOCKER_PLATFORM:-linux/amd64}"
     container_name: ai-monitor-client-v2-frontend
     restart: unless-stopped
