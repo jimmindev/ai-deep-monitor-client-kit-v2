@@ -62,10 +62,17 @@ if ($DestinationDir -and $DestinationDir.TrimEnd('\') -in $legacyDestinations) {
   $DestinationDir = ""
 }
 if (-not $DestinationDir) { $DestinationDir = $envValues["MAINTENANCE_BACKUP_UNC"] }
-if (-not $DestinationDir -or -not $DestinationDir.StartsWith("\\")) {
-  throw "Indiquez -DestinationDir \\serveur\partage\dossier ou configurez MAINTENANCE_BACKUP_UNC dans .env."
+$localBackup = -not $DestinationDir
+if ($localBackup) {
+  $DestinationDir = Join-Path $env:LOCALAPPDATA "AI-Deep-Monitor-V2-Backups"
+} elseif (-not $DestinationDir.StartsWith("\\")) {
+  throw "Le chemin de sauvegarde reseau doit commencer par \\serveur\partage."
 }
 $destination = New-Item -ItemType Directory -Force -Path $DestinationDir
+if ($localBackup) {
+  Protect-AiMonitorSensitiveFile -Path $destination.FullName -Directory
+  Write-Host "Sauvegarde de maintenance dans le dossier local protege: $($destination.FullName)"
+}
 $version = $envValues["APP_VERSION"]
 if (-not $version) { $version = "unknown" }
 
@@ -77,7 +84,7 @@ $mysqlContainer = if ($mysqlRows.Count -gt 0) { ([string]$mysqlRows[0]).Trim() }
 if (-not $mysqlContainer) { throw "Conteneur MySQL introuvable." }
 Wait-ForHealthyContainer -ContainerId $mysqlContainer
 
-$timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
+$timestamp = Get-Date -Format "yyyyMMdd-HHmmss-fff"
 $stagingDir = Join-Path $destination.FullName ".ai-monitor-backup-staging-$timestamp-$PID"
 $archivePath = Join-Path $destination.FullName "ai-deep-monitor_v2-$version-$timestamp.zip"
 New-Item -ItemType Directory -Force -Path $stagingDir | Out-Null
@@ -88,8 +95,12 @@ try {
   $dumpCommand = 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --routines --triggers --events --hex-blob --default-character-set=utf8mb4 "$MYSQL_DATABASE" > "' + $containerDump + '"'
   & docker exec $mysqlContainer sh -c $dumpCommand
   if ($LASTEXITCODE -ne 0) { throw "Echec du dump MySQL." }
-  & docker cp "${mysqlContainer}:$containerDump" (Join-Path $stagingDir "mysql.sql")
-  & docker exec $mysqlContainer rm -f $containerDump | Out-Null
+  try {
+    & docker cp "${mysqlContainer}:$containerDump" (Join-Path $stagingDir "mysql.sql")
+    if ($LASTEXITCODE -ne 0) { throw "Echec de la copie du dump MySQL." }
+  } finally {
+    & docker exec $mysqlContainer rm -f $containerDump | Out-Null
+  }
 
   $apiRows = @(& docker @composeArgs ps -a -q api)
   $apiContainer = if ($apiRows.Count -gt 0) { ([string]$apiRows[0]).Trim() } else { "" }
