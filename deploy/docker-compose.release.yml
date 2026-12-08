@@ -277,6 +277,7 @@ services:
       HF_TOKEN: "${HF_TOKEN:-}"
       HF_HUB_CACHE: "/root/.cache/llama.cpp"
       LLAMA_CACHE: /root/.cache/llama.cpp
+      AI_MONITOR_LLAMA_THREADS: "${LLAMA_CPP_THREADS:-}"
     entrypoint:
       - /bin/sh
       - -ec
@@ -286,6 +287,9 @@ services:
         chmod 0750 /llama-imports
         printf '[%s]\nhf-repo = %s\ndedup-cache-models = true\n' "$$4" "$$2" > /tmp/ai-monitor-models.ini
         shift 4
+        if [ -n "$$AI_MONITOR_LLAMA_THREADS" ]; then
+          set -- "$$@" --threads "$$AI_MONITOR_LLAMA_THREADS" --threads-batch "$$AI_MONITOR_LLAMA_THREADS"
+        fi
         exec /app/llama-server --models-preset /tmp/ai-monitor-models.ini --models-dir /llama-imports --models-max 1 "$$@"
       - llama-router
     command:

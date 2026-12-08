@@ -663,6 +663,32 @@ llama_build_cuda_image() {
   write_env_value "$env_file" LLAMA_CPP_CUDA_RUNTIME_IMAGE "$runtime_image"
 }
 
+llama_is_intel_mac_mini() {
+  local product
+  [[ "$(uname -m)" == x86_64 ]] || return 1
+  [[ -r /sys/class/dmi/id/product_name ]] || return 1
+  read -r product < /sys/class/dmi/id/product_name
+  [[ "$product" == Macmini* || "$product" == "Mac mini"* ]]
+}
+
+llama_limit_mac_mini_cpu() {
+  local env_file="$1"
+  local context parallel
+  llama_is_intel_mac_mini || return 0
+  context="$(read_env_value "$env_file" LLAMA_CPP_CONTEXT_SIZE)"
+  parallel="$(read_env_value "$env_file" LLAMA_CPP_PARALLEL)"
+  if [[ -z "$context" || "$context" == 8192 ]]; then
+    write_env_value "$env_file" LLAMA_CPP_CONTEXT_SIZE 4096
+  fi
+  if [[ -z "$parallel" || "$parallel" == 2 ]]; then
+    write_env_value "$env_file" LLAMA_CPP_PARALLEL 1
+  fi
+  if [[ -z "$(read_env_value "$env_file" LLAMA_CPP_THREADS)" ]]; then
+    write_env_value "$env_file" LLAMA_CPP_THREADS 4
+  fi
+  log 'llama.cpp: profil CPU limite pour Mac mini Intel.'
+}
+
 llama_set_cpu_profile() {
   local env_file="$1"
   write_env_value "$env_file" LLAMA_CPP_RUNTIME_PROFILE cpu
@@ -670,6 +696,7 @@ llama_set_cpu_profile() {
   write_env_value "$env_file" LLAMA_CPP_ACCELERATOR cpu
   write_env_value "$env_file" LLAMA_CPP_GPU_LAYERS 0
   write_env_value "$env_file" LLAMA_CPP_FLASH_ATTN off
+  llama_limit_mac_mini_cpu "$env_file"
 }
 
 llama_set_gpu_profile() {
