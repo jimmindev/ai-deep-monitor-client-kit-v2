@@ -74,7 +74,7 @@ Usage: ./install-client.sh [options]
 
 Options:
   --install-dir CHEMIN       Dossier cible (defaut: ~/ai-deep-monitor)
-  --app-version VERSION      Version applicative (defaut: v2.0.6)
+  --app-version VERSION      Version applicative (defaut: v2.0.7)
   --github-owner NOM         Proprietaire des images GHCR
   --frontend-port PORT       Port web souhaite (auto: 8182 puis 8183)
   --api-port PORT            Port API souhaite
