@@ -1,0 +1,53 @@
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('apc', 'claude')]
+    [string]$Kit,
+    [ValidateSet('install', 'check', 'update')]
+    [string]$Action = 'install'
+)
+
+$ErrorActionPreference = 'Stop'
+
+function Refresh-Path {
+    $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'Machine')
+    $env:Path += ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
+}
+
+function Install-WinGetPackage([string]$Package) {
+    if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
+        throw 'Installez App Installer depuis Microsoft Store pour disposer de WinGet.'
+    }
+    winget install --id $Package --exact --source winget --accept-source-agreements --accept-package-agreements
+    if ($LASTEXITCODE -ne 0) { throw "Installation WinGet impossible : $Package." }
+    Refresh-Path
+}
+
+Refresh-Path
+$pythonReady = $false
+if (Get-Command py -ErrorAction SilentlyContinue) {
+    py -0p | Select-String '^\s*-(?:V:)?3\.12(?:-|\s)' | ForEach-Object { $pythonReady = $true }
+}
+if (-not $pythonReady) { Install-WinGetPackage 'Python.Python.3.12' }
+
+if ($Kit -eq 'apc' -and $Action -ne 'check') {
+    if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
+        throw 'Installez et démarrez Docker Desktop en mode conteneurs Linux avant de lancer le kit APC.'
+    }
+    docker compose version | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw 'Docker Compose est requis pour le kit APC.' }
+    if (-not (Get-Command pwsh -ErrorAction SilentlyContinue)) { Install-WinGetPackage 'Microsoft.PowerShell' }
+}
+
+$launcher = Join-Path $env:TEMP ('adm-kit-' + [guid]::NewGuid() + '.py')
+try {
+    $url = 'https://raw.githubusercontent.com/jimmindev/ai-deep-monitor-client-kit-v2/main/scripts/standalone-kit/distribution.py'
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $launcher
+    if ((Get-FileHash -LiteralPath $launcher -Algorithm SHA256).Hash -ne 'BB5D3E7B31C1C3E26537A609303A7ECABBEFDD753E0B662958E10F3ED41237FC') {
+        throw 'Empreinte du lanceur GHCR incorrecte.'
+    }
+    py -3.12 $launcher $Kit $Action
+    if ($LASTEXITCODE -ne 0) { throw "Le lanceur s'est arrêté avec le code $LASTEXITCODE." }
+} finally {
+    Remove-Item -LiteralPath $launcher -ErrorAction SilentlyContinue
+}
