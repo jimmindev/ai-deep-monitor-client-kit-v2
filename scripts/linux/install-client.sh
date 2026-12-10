@@ -364,14 +364,9 @@ GHCR_USER="$(read_env_value "$ENV_FILE" UPDATE_CHECK_USER)" \
 GHCR_TOKEN="$(read_env_value "$ENV_FILE" UPDATE_CHECK_TOKEN)" \
   "${INSTALL_DIR}/verify-images.sh" "$GITHUB_OWNER" "$APP_VERSION" ||
   die "La vÃ©rification Cosign des images a Ã©chouÃ©. Installation interrompue."
-if ! compose_runtime_exec "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE" up -d; then
+if ! start_client_stack "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"; then
   show_startup_diagnostics "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"
   die "Le stack Docker n'a pas demarre correctement. Le diagnostic ci-dessus indique le service bloque."
-fi
-
-if ! wait_for_container ai-monitor-client-v2-api 300; then
-  show_startup_diagnostics "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"
-  die "L'API n'est pas devenue operationnelle. Le diagnostic ci-dessus indique le service bloque."
 fi
 
 log "Installation terminee."

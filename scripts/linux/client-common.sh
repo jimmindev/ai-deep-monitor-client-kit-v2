@@ -953,6 +953,7 @@ existing_data_volumes() {
 wait_for_container() {
   local container="$1"
   local timeout="${2:-180}"
+  local wait_unhealthy="${3:-false}"
   local elapsed=0
   local status=""
   while (( elapsed < timeout )); do
@@ -961,7 +962,10 @@ wait_for_container() {
       healthy|running)
         return 0
         ;;
-      unhealthy|exited|dead)
+      unhealthy)
+        [[ "$wait_unhealthy" == true ]] || return 1
+        ;;
+      exited|dead)
         return 1
         ;;
     esac
@@ -969,6 +973,15 @@ wait_for_container() {
     ((elapsed += 2))
   done
   return 1
+}
+
+start_client_stack() {
+  local project="$1" compose_file="$2" env_file="$3"
+  log "Demarrage de l'API et de ses dependances. Les migrations peuvent prendre plusieurs minutes."
+  compose_runtime_exec "$project" "$compose_file" "$env_file" up -d api || return 1
+  # On a cold start Docker can mark the live API unhealthy before migrations finish.
+  wait_for_container ai-monitor-client-v2-api 900 true || return 1
+  compose_runtime_exec "$project" "$compose_file" "$env_file" up -d
 }
 
 ghcr_bearer_token() {

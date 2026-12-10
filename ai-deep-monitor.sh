@@ -153,8 +153,7 @@ stop_app() {
 
 start_app() {
   load_installation
-  compose_runtime_exec "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE" up -d
-  if ! wait_for_container ai-monitor-client-v2-api 300; then
+  if ! start_client_stack "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"; then
     show_startup_diagnostics "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE"
     die "L'API n'est pas operationnelle."
   fi
