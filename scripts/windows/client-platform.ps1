@@ -1,3 +1,42 @@
+function Set-ClientHttpsConfiguration {
+  param([string]$EnvPath)
+
+  $settings = Read-DotEnv -Path $EnvPath
+  $hostAddress = $settings["AI_MONITOR_TLS_ADVERTISE_HOST"]
+  $bindAddress = $settings["FRONTEND_HTTPS_BIND"]
+  $mode = $settings["AI_MONITOR_TLS_MODE"]
+  if (-not $hostAddress -and $mode -ne "off") {
+    $hostAddress = Get-NetIPConfiguration |
+      Where-Object { $_.IPv4DefaultGateway } |
+      ForEach-Object { $_.IPv4Address.IPAddress } |
+      Where-Object { $_ -match '^(10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)' } |
+      Select-Object -First 1
+  }
+  $port = $settings["FRONTEND_HTTPS_PORT"]
+  if (-not $port) {
+    $port = 5443..5644 | Where-Object {
+      "$_" -notin @($settings["FRONTEND_PORT"], $settings["API_PORT"]) -and
+      -not (Get-NetTCPConnection -LocalPort $_ -State Listen -ErrorAction SilentlyContinue)
+    } | Select-Object -First 1
+    if (-not $port) { throw "Aucun port HTTPS disponible." }
+    Write-DotEnvValue -Path $EnvPath -Key "FRONTEND_HTTPS_PORT" -Value "$port"
+  }
+
+  if (-not $hostAddress) { return }
+  if (-not $bindAddress) {
+    $bindAddress = "0.0.0.0"
+  }
+  Write-DotEnvValue -Path $EnvPath -Key "FRONTEND_HTTPS_BIND" -Value $bindAddress
+  Write-DotEnvValue -Path $EnvPath -Key "AI_MONITOR_TLS_ADVERTISE_HOST" -Value $hostAddress
+  if (-not $mode) {
+    $mode = "dual"
+    Write-DotEnvValue -Path $EnvPath -Key "AI_MONITOR_TLS_MODE" -Value $mode
+  }
+  if ($mode -ne "off") {
+    Write-Host "HTTPS Deep Monitor : https://${hostAddress}:$port"
+  }
+}
+
 function Resolve-AiMonitorDockerPlatform {
   param(
     [Parameter(Mandatory = $true)][string]$OsType,
