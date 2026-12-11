@@ -151,7 +151,13 @@ def apc_install(registry, apply):
             command = ["pwsh", "-NoProfile", "-File", "Install.ps1"]
         else:
             command = ["bash", "install-apc.sh"]
-        subprocess.run(command, cwd=working, check=True)
+        try:
+            subprocess.run(command, cwd=working, check=True)
+        except subprocess.CalledProcessError:
+            if current and (folder / current).is_dir():
+                print(f"Installation APC échouée. Restauration de {current}.")
+                subprocess.run(command, cwd=folder / current, check=True)
+            raise
         if current:
             previous = folder / "PREVIOUS.pending"
             previous.write_text(current, encoding="utf-8")
