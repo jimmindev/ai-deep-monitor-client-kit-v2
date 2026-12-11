@@ -337,6 +337,28 @@ interrompt la mise Ã  jour et conserve la version prÃ©cÃ©dente. Les versio
 jusqu'Ã  v0.1.50 conservent leur identitÃ© GitHub Actions ; Ã  partir de
 v0.1.51, seule l'identitÃ© locale Ã©pinglÃ©e dans `signing-policy.json` est acceptÃ©e.
 
+### Accès Claude Code depuis le réseau local
+
+Avec V2.0.9, relancez la commande de mise à jour ci-dessus depuis l'hôte
+Deep Monitor, même si V2.0.9 est déjà installée. Le Client Kit récupère la
+nouvelle configuration et active HTTPS lorsqu'il détecte une adresse IPv4
+privée sur l'interface réseau par défaut. Il affiche l'adresse HTTPS et
+choisit le port 5443 ou un port disponible. L'adresse HTTP habituelle
+reste disponible.
+
+Dans **Assistant IA → Réglages → Claude Code**, créez un jeton de lecture.
+Copiez le **Code de lecture HTTPS** dans **Données du datacenter** sur le
+kit Claude, puis utilisez **Tester la connexion**. Le poste du kit doit
+pouvoir joindre le port HTTPS affiché.
+
+Si l'hôte a plusieurs interfaces ou change d'adresse, renseignez
+`AI_MONITOR_TLS_ADVERTISE_HOST` dans le fichier `.env` avec l'adresse
+joignable depuis le kit Claude, puis relancez la mise à jour.
+`FRONTEND_HTTPS_BIND` permet de limiter l'interface d'écoute.
+Le certificat local est conservé dans le volume Docker
+`client_frontend_tls` et le code de lecture inclut le certificat dont
+le kit a besoin.
+
 ## Sauvegarde
 
 Linux:

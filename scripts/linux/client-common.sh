@@ -875,15 +875,43 @@ port_is_available_for_project() {
   [[ -n "$owner" && "$(container_project_name "$owner")" == "$project" ]]
 }
 
+configure_client_https() {
+  local env_file="$1" project="$2" host bind port
+  host="$(read_env_value "$env_file" AI_MONITOR_TLS_ADVERTISE_HOST)"
+  bind="$(read_env_value "$env_file" FRONTEND_HTTPS_BIND)"
+  if [[ -z "$host" && "$(read_env_value "$env_file" AI_MONITOR_TLS_MODE)" != off ]]; then
+    host="$(ip -4 route get 192.0.2.1 2>/dev/null | awk '{for(i=1;i<NF;i++) if($i=="src"){print $(i+1);exit}}' || true)"
+    case "$host" in
+      10.*|192.168.*|172.1[6-9].*|172.2[0-9].*|172.3[01].*) ;;
+      *) host="" ;;
+    esac
+  fi
+  port="$(read_env_value "$env_file" FRONTEND_HTTPS_PORT)"
+  if [[ -z "$port" ]]; then
+    port="$(select_runtime_port 5443 5444 "$project" "$(read_env_value "$env_file" FRONTEND_PORT)" "$(read_env_value "$env_file" API_PORT)")" ||
+      die "Aucun port HTTPS disponible."
+    write_env_value "$env_file" FRONTEND_HTTPS_PORT "$port"
+  fi
+  [[ -n "$host" ]] || return 0
+  write_env_value "$env_file" FRONTEND_HTTPS_BIND "${bind:-0.0.0.0}"
+  write_env_value "$env_file" AI_MONITOR_TLS_ADVERTISE_HOST "$host"
+  [[ -n "$(read_env_value "$env_file" AI_MONITOR_TLS_MODE)" ]] ||
+    write_env_value "$env_file" AI_MONITOR_TLS_MODE dual
+  if [[ "$(read_env_value "$env_file" AI_MONITOR_TLS_MODE)" != off ]]; then
+    log "HTTPS Deep Monitor : https://${host}:${port}"
+  fi
+}
+
 select_runtime_port() {
   local preferred="$1"
   local fallback="$2"
   local project="$3"
   local excluded="${4:-}"
+  local second_excluded="${5:-}"
   local port
 
   for port in "$preferred" "$fallback"; do
-    [[ -n "$port" && "$port" != "$excluded" ]] || continue
+    [[ -n "$port" && "$port" != "$excluded" && "$port" != "$second_excluded" ]] || continue
     if port_is_available_for_project "$port" "$project"; then
       printf '%s\n' "$port"
       return 0
@@ -891,7 +919,7 @@ select_runtime_port() {
   done
 
   for ((port = fallback + 1; port <= fallback + 200 && port <= 65535; port++)); do
-    [[ "$port" != "$excluded" ]] || continue
+    [[ "$port" != "$excluded" && "$port" != "$second_excluded" ]] || continue
     if port_is_available_for_project "$port" "$project"; then
       printf '%s\n' "$port"
       return 0

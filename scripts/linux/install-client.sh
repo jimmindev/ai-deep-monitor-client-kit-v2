@@ -338,6 +338,7 @@ install_host_terminal_agent
 configure_sudo
 run_root bash "${INSTALL_DIR}/host_storage_agent/install_linux_service.sh" --no-recreate
 configure_llama_cpp_runtime "$ENV_FILE" "$LLAMA_PROFILE" "$REQUIRE_GPU" "$REDETECT_LLAMA_RUNTIME"
+configure_client_https "$ENV_FILE" "$PROJECT_NAME"
 compose_runtime_exec "$PROJECT_NAME" "$COMPOSE_FILE" "$ENV_FILE" config --quiet
 [[ -z "$existing_volumes" ]] || log "Volumes existants reutilises."
 

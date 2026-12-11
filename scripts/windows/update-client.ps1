@@ -415,6 +415,7 @@ foreach ($fileName in $kitFiles) {
 Remove-Item -LiteralPath (Join-Path $InstallDir "VERSION") -Force -ErrorAction SilentlyContinue
 Sync-AiMonitorHostTerminalAgent -SourceRoot $kitRoot -InstallDir $InstallDir | Out-Null
 if ($RefreshKitOnly) {
+  if (-not $NoStart) { Set-ClientHttpsConfiguration -EnvPath $envPath }
   Write-Host "Fichiers d'installation du Client Kit actualises."
   exit 0
 }
@@ -532,6 +533,7 @@ $backupPath = Join-Path $InstallDir (".env.backup-" + (Get-Date -Format "yyyyMMd
 Copy-Item -LiteralPath $envPath -Destination $backupPath -Force
 Protect-AiMonitorSensitiveFile -Path $backupPath
 Write-DotEnvValue -Path $envPath -Key "APP_VERSION" -Value $AppVersion
+if (-not $NoStart) { Set-ClientHttpsConfiguration -EnvPath $envPath }
 
 Write-Host "Version cible: $AppVersion"
 Write-Host "Backup .env: $backupPath"

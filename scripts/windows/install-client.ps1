@@ -590,6 +590,7 @@ if ($bootstrapConfig["AUTH_BOOTSTRAP_DISPLAY_PENDING"] -eq "true") {
   $bootstrapAdminPassword = $bootstrapConfig["AUTH_BOOTSTRAP_PASSWORD"]
 }
 
+if (-not $NoStart) { Set-ClientHttpsConfiguration -EnvPath $envTarget }
 if ($NoStart) {
   if ($LlamaProfile) {
     $profileSource = if ($LlamaProfile -eq "auto") { "auto" } else { "manual" }

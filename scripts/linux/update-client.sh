@@ -202,6 +202,9 @@ chmod +x "${INSTALL_DIR}"/*.sh 2>/dev/null || true
 sync_host_terminal_agent
 sync_host_storage_agent
 if [[ "$REFRESH_KIT_ONLY" == "true" ]]; then
+  if [[ "$NO_START" == "false" ]]; then
+    configure_client_https "$ENV_FILE" "$(project_name_from_dir "$INSTALL_DIR")"
+  fi
   log "Fichiers d'installation du Client Kit actualises."
   exit 0
 fi
@@ -293,6 +296,7 @@ fi
 unset github_token
 
 project_name="$(project_name_from_dir "$INSTALL_DIR")"
+configure_client_https "$ENV_FILE" "$project_name"
 configure_llama_cpp_runtime "$ENV_FILE" "$LLAMA_PROFILE" "$REQUIRE_GPU" "$REDETECT_LLAMA_RUNTIME"
 compose_runtime_exec "$project_name" "$COMPOSE_FILE" "$ENV_FILE" config --quiet
 compose_runtime_pull "$project_name" "$COMPOSE_FILE" "$ENV_FILE"
