@@ -41,9 +41,9 @@ if ($Kit -eq 'apc' -and $Action -ne 'check') {
 
 $launcher = Join-Path $env:TEMP ('adm-kit-' + [guid]::NewGuid() + '.py')
 try {
-    $url = 'https://raw.githubusercontent.com/jimmindev/ai-deep-monitor-client-kit-v2/main/scripts/standalone-kit/distribution.py'
+    $url = 'https://raw.githubusercontent.com/jimmindev/ai-deep-monitor-client-kit-v2/c1e596474ac70c588e9273359f7432f775baa851/scripts/standalone-kit/distribution.py'
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $launcher
-    if ((Get-FileHash -LiteralPath $launcher -Algorithm SHA256).Hash -ne 'BB5D3E7B31C1C3E26537A609303A7ECABBEFDD753E0B662958E10F3ED41237FC') {
+    if ((Get-FileHash -LiteralPath $launcher -Algorithm SHA256).Hash -ne 'FCB67D0E762A82A055D0760921035FBC9BC2931F8A3EE600F2221A77413DEC6D') {
         throw 'Empreinte du lanceur GHCR incorrecte.'
     }
     py -3.12 $launcher $Kit $Action

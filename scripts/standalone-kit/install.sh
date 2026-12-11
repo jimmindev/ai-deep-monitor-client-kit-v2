@@ -38,10 +38,10 @@ import hashlib
 from pathlib import Path
 import sys
 from urllib.request import urlopen
-url = "https://raw.githubusercontent.com/jimmindev/ai-deep-monitor-client-kit-v2/main/scripts/standalone-kit/distribution.py"
+url = "https://raw.githubusercontent.com/jimmindev/ai-deep-monitor-client-kit-v2/c1e596474ac70c588e9273359f7432f775baa851/scripts/standalone-kit/distribution.py"
 with urlopen(url, timeout=30) as response:
     payload = response.read(64 * 1024)
-if hashlib.sha256(payload).hexdigest() != 'bb5d3e7b31c1c3e26537a609303a7ecabbefdd753e0b662958e10f3ed41237fc':
+if hashlib.sha256(payload).hexdigest() != 'fcb67d0e762a82a055d0760921035fbc9bc2931f8a3ee600f2221a77413dec6d':
     sys.exit("Empreinte du lanceur GHCR incorrecte.")
 Path(sys.argv[1]).write_bytes(payload)
 PY
