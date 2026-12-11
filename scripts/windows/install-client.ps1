@@ -1,6 +1,6 @@
 param(
   [string]$InstallDir = "C:\ai-deep-monitor-v2",
-  [string]$AppVersion = "v2.0.10",
+  [string]$AppVersion = "v2.0.11",
   [string]$GithubOwner = "jimmindev",
   [int]$FrontendPort = 8182,
   [int]$ApiPort = 8012,
