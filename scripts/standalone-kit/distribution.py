@@ -129,6 +129,9 @@ def apc_install(registry, apply):
     state = folder / "VERSION"
     current = state.read_text(encoding="utf-8").strip() if state.is_file() else ""
     print(f"APC installé : {current or 'aucun'} ; disponible : {registry.version}")
+    if apply and current and (folder / "service-enabled").is_file() and (folder / "kit_service.py").is_file():
+        subprocess.run([sys.executable, str(folder / "kit_service.py"), "update"], check=True)
+        return
     if not apply or current == registry.version:
         return
     if current and tuple(map(int, current[1:].split("."))) > tuple(map(int, registry.version[1:].split("."))):
@@ -148,7 +151,17 @@ def apc_install(registry, apply):
             command = ["pwsh", "-NoProfile", "-File", "Install.ps1"]
         else:
             command = ["bash", "install-apc.sh"]
-        subprocess.run(command, cwd=working, check=True)
+        try:
+            subprocess.run(command, cwd=working, check=True)
+        except subprocess.CalledProcessError:
+            if current and (folder / current).is_dir():
+                print(f"Installation APC échouée. Restauration de {current}.")
+                subprocess.run(command, cwd=folder / current, check=True)
+            raise
+        if current:
+            previous = folder / "PREVIOUS.pending"
+            previous.write_text(current, encoding="utf-8")
+            previous.replace(folder / "PREVIOUS")
         pending = folder / "VERSION.pending"
         pending.write_text(registry.version, encoding="utf-8")
         pending.replace(state)
