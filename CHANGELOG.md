@@ -1,3 +1,7 @@
+## v2.0.15
+
+- Synchronisation du modèle principal de Claude et traçabilité du modèle utilisé par réponse.
+
 ## v2.0.14
 
 - Recherche hybride avec Ollama, indexation automatique et import sans plafond de caractères. Installer le kit Claude v1.2.0-dev.17 et sauvegarder la V2 avant la migration 75.
