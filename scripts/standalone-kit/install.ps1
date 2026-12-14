@@ -1,4 +1,4 @@
-[CmdletBinding()]
+﻿[CmdletBinding()]
 param(
     [Parameter(Mandatory = $true)]
     [ValidateSet('apc', 'claude')]
@@ -30,9 +30,21 @@ if (Get-Command py -ErrorAction SilentlyContinue) {
 }
 if (-not $pythonReady) { Install-WinGetPackage 'Python.Python.3.12' }
 
+$folder = if ($Kit -eq 'apc') { 'APC-Kit' } else { 'Claude-Ollama-Kit' }
+$root = Join-Path $env:LOCALAPPDATA "AI-Deep-Monitor\$folder"
+$service = Join-Path $root 'kit_service.py'
+if ($Action -eq 'update' -and (Test-Path "$root\service-enabled") -and (Test-Path $service)) {
+    py -3.12 $service update
+    if ($LASTEXITCODE) { throw 'Echec de la demande de mise a jour.' }
+    return
+}
 if ($Kit -eq 'apc' -and $Action -ne 'check') {
     if (-not (Get-Command docker -ErrorAction SilentlyContinue)) {
         throw 'Installez et démarrez Docker Desktop en mode conteneurs Linux avant de lancer le kit APC.'
+    }
+    $engine = docker info --format '{{.OSType}}'
+    if ($LASTEXITCODE -ne 0 -or $engine -ne 'linux') {
+        throw 'Ouvrez Docker Desktop en mode conteneurs Linux puis relancez.'
     }
     docker compose version | Out-Null
     if ($LASTEXITCODE -ne 0) { throw 'Docker Compose est requis pour le kit APC.' }

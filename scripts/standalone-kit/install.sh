@@ -12,8 +12,19 @@ case "$action" in
     *) printf '%s\n' 'Action attendue : install, check ou update.' >&2; exit 2 ;;
 esac
 
-if ! command -v python3 >/dev/null; then
-    if command -v apt-get >/dev/null; then
+export PATH="$HOME/.local/bin:$PATH"
+os=$(uname -s)
+if [[ $EUID -eq 0 ]]; then
+    echo "Utilisez votre compte habituel sans sudo." >&2
+    exit 1
+fi
+if [[ $os == Darwin ]]; then
+    export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+fi
+if ! python3 -c 'import sys; sys.exit(sys.version_info < (3,10))' 2>/dev/null; then
+    if [[ $os == Darwin ]] && command -v brew >/dev/null; then
+        brew install python
+    elif command -v apt-get >/dev/null; then
         sudo apt-get update
         sudo apt-get install -y python3
     elif command -v dnf >/dev/null; then
@@ -24,11 +35,44 @@ if ! command -v python3 >/dev/null; then
     fi
 fi
 python3 -c 'import sys; sys.exit("Python 3.10 ou plus récent est nécessaire.") if sys.version_info < (3, 10) else None'
+base="$HOME/.config/AI-Deep-Monitor"
+root="$base/APC-Kit"
+if [[ $kit == claude ]]; then root="$base/Claude-Ollama-Kit"; fi
+if [[ $action == update && -f $root/service-enabled && -f $root/kit_service.py ]]; then
+    exec python3 "$root/kit_service.py" update
+fi
+if [[ $action != check && $os == Linux ]]; then
+    systemctl --user show-environment >/dev/null || { echo "Ouvrez une session utilisateur avec systemd actif." >&2; exit 1; }
+fi
+if [[ $action != check && $os == Darwin ]]; then
+    launchctl print "gui/$(id -u)" >/dev/null || { echo "Ouvrez une session graphique macOS." >&2; exit 1; }
+fi
 if [[ $kit == apc && $action != check ]]; then
-    if ! docker compose version >/dev/null; then
-        printf '%s\n' 'Démarrez Docker et installez Docker Compose avant de lancer le kit APC.' >&2
+    if [[ $os == Darwin ]] && ! docker info >/dev/null 2>&1; then
+        open -a Docker || { echo "Installez et démarrez Docker Desktop." >&2; exit 1; }
+        for _ in {1..45}; do docker info >/dev/null 2>&1 && break; sleep 2; done
+    fi
+    if ! docker compose version >/dev/null || [[ $(docker info --format '{{.OSType}}') != linux ]]; then
+        echo "Docker Engine Linux et Compose v2 doivent être accessibles sans sudo. Vérifiez docker info." >&2
         exit 1
     fi
+elif [[ $kit == claude && $os == Darwin && $action != check ]]; then
+    for tool in ollama claude; do
+        if ! command -v "$tool" >/dev/null; then
+            command -v brew >/dev/null || { echo "Installez Homebrew pour ajouter $tool." >&2; exit 1; }
+            if [[ $tool == ollama ]]; then brew install ollama; else brew install --cask claude-code; fi
+        fi
+        "$tool" --version
+    done
+    export OLLAMA_HOST=http://127.0.0.1:11434
+    ready() { curl --noproxy '*' -fsS --max-time 3 "$OLLAMA_HOST/api/version" >/dev/null 2>&1; }
+    if ! ready; then
+        if [[ -d /Applications/Ollama.app ]]; then open -a Ollama; else brew services start ollama; fi
+        for _ in {1..30}; do ready && break; sleep 1; done
+        ready || { echo "Ollama ne répond pas sur le port 11434." >&2; exit 1; }
+    fi
+    count=$(curl --noproxy '*' -fsS --max-time 10 "$OLLAMA_HOST/api/tags" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)["models"]))')
+    if [[ $count == 0 ]]; then ollama pull qwen3.5:9b; fi
 fi
 
 launcher=$(mktemp)
