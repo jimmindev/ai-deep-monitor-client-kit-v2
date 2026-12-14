@@ -1,5 +1,7 @@
 # AI-Deep Monitor — Kit Client V2 Preview
 
+[Commandes de mise à jour des trois kits](docs/mise-a-jour-kits.md)
+
 [Guide V2.0.12 · Import, analyse visuelle Ollama et découpage automatique](docs/import-documents-ollama.md)
 
 Ce kit installe la V2 dans un dossier et un projet Docker dédiés. Ports locaux par défaut : 8182 (interface) et 8012 (API). Une installation V1 doit conserver son kit et son dossier.
@@ -288,7 +290,7 @@ Ne supprimez jamais `.env` sans sauvegarde.
 Le meme point d'entree pilote toute l'installation:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2"
 ```
 
 ```powershell
@@ -298,11 +300,11 @@ C:\ai-deep-monitor-v2\ai-deep-monitor.ps1
 Il est aussi utilisable sans menu:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh status
-~/ai-deep-monitor-v2/ai-deep-monitor.sh logs
-~/ai-deep-monitor-v2/ai-deep-monitor.sh backup
-~/ai-deep-monitor-v2/ai-deep-monitor.sh backups list
-~/ai-deep-monitor-v2/ai-deep-monitor.sh update
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" status
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" logs
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" backup
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" backups list
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" update
 ```
 
 ```powershell
@@ -318,17 +320,41 @@ manuelle. Le script de mise a jour cree une sauvegarde avant tout changement.
 
 ## Verification et mise a jour
 
-Linux:
+Sur la machine du kit, utilisez le compte qui a fait l’installation. Depuis un Mac connecté en SSH à Ubuntu, utilisez le bloc Linux dans la session SSH. Chaque kit se met à jour séparément. Attendez la fin de toute opération lancée depuis le panneau web. La clé GHCR en lecture déjà configurée est réutilisée.
 
-```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh update
-```
+Démarrez Docker. Le script actualise les outils et vérifie les images signées. Prévoyez une interruption pendant la sauvegarde et le redémarrage. Vérifiez la version dans le menu du compte après reconnexion.
 
-Windows:
+### Linux, Raspberry Pi OS et Jetson
 
-```powershell
-C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command update
-```
+Si le menu a installé la V2 dans l’ancien dossier, remplacez uniquement la première ligne par `kit="$HOME/ai-deep-monitor"`. Gardez le contrôle de l’image pour protéger la V1.
+
+~~~bash
+kit="$HOME/ai-deep-monitor-v2"
+if grep -q 'ai-deep-monitor-v2-api:' "$kit/docker-compose.release.yml"; then
+  bash "$kit/ai-deep-monitor.sh" --install-dir "$kit" update &&
+  bash "$kit/ai-deep-monitor.sh" --install-dir "$kit" status
+else
+  echo "V2 introuvable dans $kit. Aucune mise à jour lancée."
+fi
+~~~
+
+### Windows PowerShell
+
+~~~powershell
+$kit = 'C:\ai-deep-monitor-v2'
+if (Select-String -LiteralPath "$kit\docker-compose.release.yml" -SimpleMatch 'ai-deep-monitor-v2-api:' -Quiet -ErrorAction Stop) {
+    powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$kit\ai-deep-monitor.ps1" -InstallDir $kit -Command update
+    if ($LASTEXITCODE -eq 0) {
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$kit\ai-deep-monitor.ps1" -InstallDir $kit -Command status
+    }
+} else {
+    Write-Warning "V2 introuvable. Aucune mise à jour lancée."
+}
+~~~
+
+### Depuis un Mac
+
+Le Client Kit V2 cible Windows et Linux. Pour une V2 hébergée dans une VM Linux sur Mac, ouvrez le terminal de la VM et utilisez le bloc Linux. Vous pouvez aussi lancer la mise à jour dans la maintenance web de la V2.
 
 La mise a jour conserve les comptes, les volumes MySQL, les donnees
 applicatives et les ports de l'installation existante.
@@ -366,7 +392,7 @@ le kit a besoin.
 Linux:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh backup
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" backup
 ```
 
 Windows:
@@ -387,9 +413,9 @@ Pour les lister, conserver uniquement les cinq plus recentes ou toutes les
 supprimer:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh backups list
-~/ai-deep-monitor-v2/ai-deep-monitor.sh backups prune 5
-~/ai-deep-monitor-v2/ai-deep-monitor.sh backups delete-all
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" backups list
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" backups prune 5
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" backups delete-all
 ```
 
 ```powershell
@@ -406,7 +432,7 @@ quand une archive est creee et la politique de retention recommandee.
 Linux:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh restore \
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" restore \
   /mnt/nas/sauvegardes/ai-deep-monitor-v0.1.48-DATE.tar.gz
 ```
 
@@ -424,7 +450,7 @@ produites sous Windows.
 Partielle, en conservant les volumes et les fichiers:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh uninstall
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" uninstall
 ```
 
 ```powershell
@@ -434,7 +460,7 @@ C:\ai-deep-monitor-v2\ai-deep-monitor.ps1 -Command uninstall
 Complete, avec sauvegarde automatique avant suppression:
 
 ```bash
-~/ai-deep-monitor-v2/ai-deep-monitor.sh purge
+~/ai-deep-monitor-v2/ai-deep-monitor.sh --install-dir "$HOME/ai-deep-monitor-v2" purge
 ```
 
 ```powershell
