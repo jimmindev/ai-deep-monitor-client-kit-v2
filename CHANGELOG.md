@@ -1,3 +1,7 @@
+## v2.0.13
+
+- Bibliothèque documentaire, gestion des fiches par import et corbeille avec restauration désactivée.
+
 ## v2.0.12
 
 - Installation V2.0.12 par défaut. Import des documents avec OCR, vision Ollama et découpage automatique.
