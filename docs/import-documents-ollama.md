@@ -4,9 +4,9 @@
 
 Sauvegardez la V2 avant la migration 75. Vérifiez que le kit est autorisé à traiter le contenu des fiches actives avant de le connecter.
 
-1. Sur le panneau HTTPS Claude–Ollama (port 8088), ouvrez **Mises à jour**, cliquez sur **Vérifier**, puis installez **v1.2.0-dev.17** ou une version ultérieure. Confirmez le redémarrage. Sur un service sans ce menu, utilisez la commande de mise à jour du [tutoriel Claude](https://github.com/jimmindev/ai-deep-monitor-kit-claude-ollama/releases/tag/v1.2.0-dev.17).
+1. Sur le panneau HTTPS Claude–Ollama (port 8088), ouvrez **Mises à jour**, cliquez sur **Vérifier**, puis installez **v1.2.0-dev.18** ou une version ultérieure. Confirmez le redémarrage. Sur un service sans ce menu, utilisez la commande de mise à jour du [tutoriel Claude](https://github.com/jimmindev/ai-deep-monitor-kit-claude-ollama/releases/tag/v1.2.0-dev.18).
 2. Sur le panneau Claude, téléchargez **qwen3.5:9b** si aucun modèle local de vision n’est installé. La sélection du chat reste indépendante. Le kit cherche un modèle qui annonce la capacité vision et privilégie qwen3.5:9b. Il exclut les modèles signalés comme distants.
-3. Depuis la maintenance de la V2, installez **v2.0.14** et vérifiez la version dans le menu du compte. Pour une nouvelle installation, suivez le [guide du Client Kit V2](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2#readme).
+3. Depuis la maintenance de la V2, installez **v2.0.15** et vérifiez la version dans le menu du compte. Pour une nouvelle installation, suivez le [guide du Client Kit V2](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2#readme).
 4. Si les deux machines ne sont pas encore associées, ouvrez **Connexion à Deep Monitor** dans le panneau Claude. Générez le code HTTPS avec une adresse joignable depuis la V2. Dans **Assistant IA → Réglages → Claude Code**, collez le code et connectez le kit. La V2 utilise cette connexion vers le port 8443. Le jeton de lecture du datacenter sert à l’autre sens de communication. Aucun accès direct au port Ollama 11434 depuis le réseau n’est requis.
 
 ## Tester et enregistrer

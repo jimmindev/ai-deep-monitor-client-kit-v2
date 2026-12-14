@@ -1,10 +1,10 @@
 # AI-Deep Monitor — Kit Client V2 Preview
 
-[Client Kit V2 · v2.0.14](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-v2.md) · [Claude–Ollama · v1.2.0-dev.17](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-claude.md) · [Simulateur APC · v1.2.4](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-apc.md)
+[Client Kit V2 · v2.0.15](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-v2.md) · [Claude–Ollama · v1.2.0-dev.18](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-claude.md) · [Simulateur APC · v1.2.4](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-apc.md)
 
 [Commandes de mise à jour des trois kits](docs/mise-a-jour-kits.md)
 
-[Guide V2.0.14 · Import, analyse visuelle Ollama et découpage automatique](docs/import-documents-ollama.md)
+[Guide V2.0.15 · Import, analyse visuelle Ollama et découpage automatique](docs/import-documents-ollama.md)
 
 Ce kit installe la V2 dans un dossier et un projet Docker dédiés. Ports locaux par défaut : 8182 (interface) et 8012 (API). Une installation V1 doit conserver son kit et son dossier.
 
@@ -15,7 +15,7 @@ l'agent terminal local restreint. L'application est livree sous forme d'images
 Docker privees publiees sur GHCR.
 
 Le kit suit un canal permanent sans numero de version propre. La version
-applicative installee par defaut est `v2.0.14`.
+applicative installee par defaut est `v2.0.15`.
 
 Le guide pas a pas est disponible dans
 [docs/installation.md](docs/installation.md).
@@ -369,8 +369,8 @@ v0.1.51, seule l'identitÃ© locale Ã©pinglÃ©e dans `signing-policy.json` es
 
 ### Accès Claude Code depuis le réseau local
 
-Avec V2.0.14, relancez la commande de mise à jour ci-dessus depuis l'hôte
-Deep Monitor, même si V2.0.14 est déjà installée. Le Client Kit récupère la
+Avec V2.0.15, relancez la commande de mise à jour ci-dessus depuis l'hôte
+Deep Monitor, même si V2.0.15 est déjà installée. Le Client Kit récupère la
 nouvelle configuration et active HTTPS lorsqu'il détecte une adresse IPv4
 privée sur l'interface réseau par défaut. Il affiche l'adresse HTTPS et
 choisit le port 5443 ou un port disponible. L'adresse HTTP habituelle
