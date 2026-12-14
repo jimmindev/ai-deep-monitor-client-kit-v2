@@ -1,5 +1,7 @@
 # AI-Deep Monitor — Kit Client V2 Preview
 
+[Guide V2.0.12 · Import, analyse visuelle Ollama et découpage automatique](docs/import-documents-ollama.md)
+
 Ce kit installe la V2 dans un dossier et un projet Docker dédiés. Ports locaux par défaut : 8182 (interface) et 8012 (API). Une installation V1 doit conserver son kit et son dossier.
 
 
@@ -9,7 +11,7 @@ l'agent terminal local restreint. L'application est livree sous forme d'images
 Docker privees publiees sur GHCR.
 
 Le kit suit un canal permanent sans numero de version propre. La version
-applicative stable installee par defaut est `v2.0.11`.
+applicative stable installee par defaut est `v2.0.12`.
 
 Le guide pas a pas est disponible dans
 [docs/installation.md](docs/installation.md).
@@ -339,8 +341,8 @@ v0.1.51, seule l'identitÃ© locale Ã©pinglÃ©e dans `signing-policy.json` es
 
 ### Accès Claude Code depuis le réseau local
 
-Avec V2.0.11, relancez la commande de mise à jour ci-dessus depuis l'hôte
-Deep Monitor, même si V2.0.11 est déjà installée. Le Client Kit récupère la
+Avec V2.0.12, relancez la commande de mise à jour ci-dessus depuis l'hôte
+Deep Monitor, même si V2.0.12 est déjà installée. Le Client Kit récupère la
 nouvelle configuration et active HTTPS lorsqu'il détecte une adresse IPv4
 privée sur l'interface réseau par défaut. Il affiche l'adresse HTTPS et
 choisit le port 5443 ou un port disponible. L'adresse HTTP habituelle
