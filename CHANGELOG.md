@@ -1,3 +1,7 @@
+## v2.0.12
+
+- Installation V2.0.12 par défaut. Import des documents avec OCR, vision Ollama et découpage automatique.
+
 ## v0.1.176 - 2026-11-26
 
 - Version par défaut v0.1.176 et redémarrage vérifié des services de collecte pendant une mise à jour.
