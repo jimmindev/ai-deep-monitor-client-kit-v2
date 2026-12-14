@@ -1,6 +1,6 @@
 # Mettre à jour les trois kits depuis le terminal
 
-[Client Kit V2 · v2.0.13](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-v2.md) · [Claude–Ollama · v1.2.0-dev.16](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-claude.md) · [Simulateur APC · v1.2.4](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-apc.md)
+[Client Kit V2 · v2.0.14](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-v2.md) · [Claude–Ollama · v1.2.0-dev.17](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-claude.md) · [Simulateur APC · v1.2.4](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-apc.md)
 
 Sur la machine du kit, utilisez le compte qui a fait l’installation. Depuis un Mac connecté en SSH à Ubuntu, utilisez le bloc Linux dans la session SSH. Chaque kit se met à jour séparément. Attendez la fin de toute opération lancée depuis le panneau web. La clé GHCR en lecture déjà configurée est réutilisée.
 
@@ -133,3 +133,7 @@ Get-Content -LiteralPath "$kit\service.log" -Tail 20
 **3. Revenir en arrière si nécessaire**
 
 Si une version précédente existe, reprenez le premier bloc de votre système et remplacez `update` par `rollback`. Attendez le redémarrage et répétez le contrôle. Si `kit_service.py` est absent, vérifiez le compte et le chemin, puis relancez le lanceur officiel pour installer le service. Conservez les données.
+
+## Recherche documentaire
+
+Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.17 puis la V2 vers v2.0.14. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).

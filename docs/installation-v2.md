@@ -1,4 +1,4 @@
-# Client Kit V2 · v2.0.13
+# Client Kit V2 · v2.0.14
 
 [Installation](#installation) · [Mise à jour](#mise-à-jour)
 
@@ -83,3 +83,7 @@ if (Select-String -LiteralPath "$kit\docker-compose.release.yml" -SimpleMatch 'a
 ### Depuis un Mac
 
 Le Client Kit V2 cible Windows et Linux. Pour une V2 hébergée dans une VM Linux sur Mac, ouvrez le terminal de la VM et utilisez le bloc Linux. Vous pouvez aussi lancer la mise à jour dans la maintenance web de la V2.
+
+## Recherche documentaire
+
+Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.17 puis la V2 vers v2.0.14. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).

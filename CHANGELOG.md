@@ -1,3 +1,7 @@
+## v2.0.14
+
+- Recherche hybride avec Ollama, indexation automatique et import sans plafond de caractères. Installer le kit Claude v1.2.0-dev.17 et sauvegarder la V2 avant la migration 75.
+
 ## v2.0.13
 
 - Bibliothèque documentaire, gestion des fiches par import et corbeille avec restauration désactivée.
