@@ -1,4 +1,4 @@
-# Claude–Ollama · v1.2.0-dev.16
+# Claude–Ollama · v1.2.0-dev.17
 
 [Installation](#installation) · [Mise à jour](#mise-à-jour)
 
@@ -75,3 +75,7 @@ Get-Content -LiteralPath "$kit\service.log" -Tail 20
 **3. Revenir en arrière si nécessaire**
 
 Si une version précédente existe, reprenez le premier bloc de votre système et remplacez `update` par `rollback`. Attendez le redémarrage et répétez le contrôle. Si `kit_service.py` est absent, vérifiez le compte et le chemin, puis relancez le lanceur officiel pour installer le service. Conservez les données.
+
+## Recherche documentaire
+
+Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.17 puis la V2 vers v2.0.14. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).
