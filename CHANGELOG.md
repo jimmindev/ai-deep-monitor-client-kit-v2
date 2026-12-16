@@ -1,3 +1,7 @@
+## v2.0.16
+
+Correctif de sécurité de l’API. Mise à jour de Pillow, Tesseract et FFmpeg, réduction des dépendances et des privilèges. Sauvegardez la V2 avant la mise à jour. Pour les caméras RTSP, vérifiez la compatibilité H.264, HEVC, MJPEG, MPEG-4 ou MPEG-2.
+
 ## v2.0.15
 
 - Synchronisation du modèle principal de Claude et traçabilité du modèle utilisé par réponse.

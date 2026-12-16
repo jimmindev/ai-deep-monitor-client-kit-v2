@@ -1,6 +1,6 @@
 # Mettre à jour les trois kits depuis le terminal
 
-[Client Kit V2 · v2.0.15](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-v2.md) · [Claude–Ollama · v1.2.0-dev.18](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-claude.md) · [Simulateur APC · v1.2.4](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-apc.md)
+[Client Kit V2 · v2.0.16](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-v2.md) · [Claude–Ollama · v1.2.0-dev.18](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-claude.md) · [Simulateur APC · v1.2.4](https://github.com/jimmindev/ai-deep-monitor-client-kit-v2/blob/main/docs/installation-apc.md)
 
 Sur la machine du kit, utilisez le compte qui a fait l’installation. Depuis un Mac connecté en SSH à Ubuntu, utilisez le bloc Linux dans la session SSH. Chaque kit se met à jour séparément. Attendez la fin de toute opération lancée depuis le panneau web. La clé GHCR en lecture déjà configurée est réutilisée.
 
@@ -136,4 +136,4 @@ Si une version précédente existe, reprenez le premier bloc de votre système e
 
 ## Recherche documentaire
 
-Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.18 puis la V2 vers v2.0.15. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).
+Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.18 puis la V2 vers v2.0.16. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).
