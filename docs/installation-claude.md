@@ -78,10 +78,10 @@ Si une version précédente existe, reprenez le premier bloc de votre système e
 
 ## Recherche documentaire
 
-Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.18 puis la V2 vers v2.0.15. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).
+Sauvegardez la V2. Mettez à jour le kit Claude vers v1.2.0-dev.18 puis la V2 vers v2.0.16. La migration 75 permet l’indexation automatique des fiches actives. Le kit reçoit le texte des documents pour produire les vecteurs. Vérifiez les autorisations avant la connexion. [Préparer Ollama et tester la recherche multilingue](import-documents-ollama.md).
 
 ## Modèle principal et traçabilité
 
-Mettez à jour le kit Claude vers v1.2.0-dev.18 puis la V2 vers v2.0.15. Dans le kit, choisissez un modèle de discussion installé, par exemple `gpt-oss:20b`, puis enregistrez-le comme modèle principal. Dans la V2, sélectionnez **Modèle principal** pour suivre ce réglage. Choisir un modèle précis dans la V2 conserve ce choix sur ce navigateur sans modifier le kit.
+Mettez à jour le kit Claude vers v1.2.0-dev.18 puis la V2 vers v2.0.16. Dans le kit, choisissez un modèle de discussion installé, par exemple `gpt-oss:20b`, puis enregistrez-le comme modèle principal. Dans la V2, sélectionnez **Modèle principal** pour suivre ce réglage. Choisir un modèle précis dans la V2 conserve ce choix sur ce navigateur sans modifier le kit.
 
 Le kit et la V2 répondent aux questions simples sur le modèle en indiquant la sélection, sans lancer de génération. Pour vérifier une exécution réelle, demandez une courte explication puis ouvrez **Traçabilité**. Le modèle utilisé provient du rapport de Claude Code. En l’absence de confirmation, la réponse indique « Modèle non confirmé ». Les réponses antérieures ne sont pas recalculées.
